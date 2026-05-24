@@ -1,0 +1,30 @@
+Act as an expert React developer. Build a comprehensive SPA called "Somni: Sleep & Health" using React, Vite, Tailwind CSS, Lucide-react, and Recharts.
+
+CRITICAL ARCHITECTURE CONSTRAINTS:
+1. Do NOT over-engineer. Do NOT use Next.js, Drizzle, or complex backend folder structures (no /lib/db, no /api). 
+2. Keep the component structure flat and simple inside the /src folder.
+3. Use Supabase (@supabase/supabase-js) strictly for Email/Password Authentication and Database storage. Do not use local storage for user data.
+
+CORE FEATURES TO IMPLEMENT:
+1. Authentication: 
+   - A clean login/register screen using Supabase email/password auth.
+   - Wait for the user to provide SUPABASE_URL and SUPABASE_ANON_KEY via Replit Secrets.
+
+2. Gamification & Economy (Moonagotchi):
+   - A virtual pet ("Moonagotchi") represented by a Moon SVG that changes its expression (happy, neutral, sad, exhausted) based on the last logged sleep duration.
+   - XP and Leveling system.
+   - "Moon-Coins" currency earned by logging sleep and leveling up.
+
+3. Core Tabs (Bottom Navigation):
+   - LOG TAB: A form to log Date, Sleep Hours (slider), Bedtime, Wakeups, Sleep Quality (1-10), Mood, Stress, Water intake, Coffee, Screen time, and Notes. Save this to Supabase.
+   - DASHBOARD TAB: Show current day streak, average sleep, a Recharts AreaChart for the last 7 days of sleep, and smart text tips based on the latest logged data.
+   - RELAX TAB: A 4-7-8 breathing exercise UI with an expanding/shrinking animated circle, and a grid of ambient sound buttons (Rain, Forest, Fire, etc.) using simple placeholder audio functions.
+   - SHOP TAB: Spend Moon-Coins to buy App Themes (changes Tailwind CSS colors/gradients) and Accessories (hats, glasses) that visually appear on the Moonagotchi.
+   - BADGES TAB: Display user level, XP progress bar, and a grid of unlockable achievements (e.g., "3-Day Streak", "Hydration Pro").
+
+4. UI/UX & Styling:
+   - "Glassmorphism" design (translucent cards with blur backdrops, borders).
+   - Dark space/aurora theme by default, with animated CSS stars in the background.
+   - Bilingual support (English and Ukrainian) using a simple dictionary object. Allow toggling the language in the header.
+
+Please generate the necessary code, keeping the routing simple (conditional rendering or a simple router like 'wouter'). Ask me for the Supabase keys when you are ready to connect the database.
