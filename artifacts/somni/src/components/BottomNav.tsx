@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { Moon, BarChart2, Wind, ShoppingBag, Trophy } from 'lucide-react';
+import { Moon, BarChart2, Wind, RotateCcw, Droplets, ShoppingBag, Trophy } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export function BottomNav() {
@@ -10,21 +10,39 @@ export function BottomNav() {
     { href: '/log', icon: Moon, label: t('logSleep') },
     { href: '/dashboard', icon: BarChart2, label: t('dashboard') },
     { href: '/relax', icon: Wind, label: t('relax') },
+    { href: '/cycles', icon: RotateCcw, label: t('cycles') },
+    { href: '/nutrition', icon: Droplets, label: t('nutrition') },
     { href: '/shop', icon: ShoppingBag, label: t('shop') },
     { href: '/badges', icon: Trophy, label: t('badges') },
   ];
 
   return (
-    <nav className="fixed bottom-0 w-full glass-panel border-t border-white/10 pb-safe z-50">
-      <div className="flex justify-around items-center h-16">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass-panel border-t border-white/10 pb-safe z-50 bg-[#0d0b14]/80 backdrop-blur-xl">
+      <div className="flex justify-around items-center h-14">
         {navItems.map(({ href, icon: Icon, label }) => {
-          const isActive = location === href || (href === '/dashboard' && location === '/');
+          const isActive =
+            location === href ||
+            (href === '/dashboard' && location === '/');
           return (
-            <Link key={href} href={href} className="flex-1 flex flex-col items-center justify-center gap-1">
-              <div className={`p-2 rounded-xl transition-all duration-300 ${isActive ? 'bg-primary/20 text-primary scale-110' : 'text-muted-foreground hover:text-white hover:bg-white/5'}`}>
-                <Icon size={20} />
+            <Link
+              key={href}
+              href={href}
+              className="flex-1 flex flex-col items-center justify-center gap-0.5 py-1"
+            >
+              <div
+                className={`p-1.5 rounded-xl transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary/25 text-primary scale-110'
+                    : 'text-white/40 hover:text-white/70'
+                }`}
+              >
+                <Icon size={17} />
               </div>
-              <span className={`text-[10px] transition-colors ${isActive ? 'text-primary font-medium' : 'text-muted-foreground'}`}>
+              <span
+                className={`text-[9px] leading-tight transition-colors ${
+                  isActive ? 'text-primary font-semibold' : 'text-white/35'
+                }`}
+              >
                 {label}
               </span>
             </Link>

@@ -5,13 +5,13 @@ import { Play, Square, CloudRain, TreePine, Flame, Waves, CloudLightning, Coffee
 
 type Phase = 'inhale' | 'hold' | 'exhale';
 
-const SOUNDS = [
-  { id: 'rain', icon: CloudRain, label: 'Rain', freq: 400 },
-  { id: 'forest', icon: TreePine, label: 'Forest', freq: 600 },
-  { id: 'fire', icon: Flame, label: 'Fire', freq: 200 },
-  { id: 'ocean', icon: Waves, label: 'Ocean', freq: 150 },
-  { id: 'thunder', icon: CloudLightning, label: 'Thunder', freq: 100 },
-  { id: 'cafe', icon: Coffee, label: 'Café', freq: 800 },
+const SOUND_DEFS = [
+  { id: 'rain' as const, icon: CloudRain, key: 'rain', freq: 400 },
+  { id: 'forest' as const, icon: TreePine, key: 'forest', freq: 600 },
+  { id: 'fire' as const, icon: Flame, key: 'fire', freq: 200 },
+  { id: 'ocean' as const, icon: Waves, key: 'ocean', freq: 150 },
+  { id: 'thunder' as const, icon: CloudLightning, key: 'thunder', freq: 100 },
+  { id: 'cafe' as const, icon: Coffee, key: 'cafe', freq: 800 },
 ];
 
 export default function RelaxPage() {
@@ -152,7 +152,7 @@ export default function RelaxPage() {
       <section>
         <h2 className="text-xl font-bold mb-4 text-white pl-2">{t('ambientSounds')}</h2>
         <div className="grid grid-cols-2 gap-3">
-          {SOUNDS.map(sound => {
+          {SOUND_DEFS.map(sound => {
             const isActive = activeSounds[sound.id];
             return (
               <button
@@ -164,7 +164,7 @@ export default function RelaxPage() {
                   <sound.icon className={`w-6 h-6 ${isActive ? 'text-primary' : 'text-white/70'}`} />
                 </div>
                 <span className={`text-sm font-medium ${isActive ? 'text-white' : 'text-white/70'}`}>
-                  {sound.label}
+                  {t(sound.key as any)}
                 </span>
               </button>
             );

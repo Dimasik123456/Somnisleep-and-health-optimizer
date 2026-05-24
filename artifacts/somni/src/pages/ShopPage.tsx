@@ -139,7 +139,7 @@ export default function ShopPage() {
               <div key={theme.id} className={`glass-panel p-4 rounded-2xl flex flex-col items-center text-center ${isEquipped ? 'border-primary/50 shadow-[0_0_15px_rgba(139,92,246,0.2)]' : ''}`}>
                 <div className={`w-full h-16 rounded-xl mb-3 ${theme.color} border border-white/20`} />
                 <span className="text-white font-medium mb-1">{theme.id}</span>
-                <span className="text-xs text-white/60 mb-3">{theme.price === 0 ? 'Free' : `🪙 ${theme.price}`}</span>
+                <span className="text-xs text-white/60 mb-3">{theme.price === 0 ? t('free') : `🪙 ${theme.price}`}</span>
                 
                 <Button 
                   size="sm"
@@ -180,7 +180,7 @@ export default function ShopPage() {
                   disabled={processing}
                   onClick={() => handleBuyOrEquipAccessory(acc.id, acc.price)}
                 >
-                  {isOwned ? 'Unequip' : t('buy')}
+                  {isOwned ? t('unequip') : t('buy')}
                 </Button>
               </div>
             );

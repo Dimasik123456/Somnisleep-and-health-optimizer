@@ -1,45 +1,64 @@
-# [Project name]
+# Somni: Sleep & Health
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first React SPA for tracking sleep, nutrition, and building healthy habits — with a virtual moon pet (Moonagotchi), XP/coin economy, gamified badges, and full EN/UA bilingual support.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/somni run dev` — run the frontend (Vite, port from env)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React 18 + Vite + Tailwind CSS v4
+- Auth + DB: Supabase (Postgres + Row-Level Security)
+- Charts: Recharts
+- Routing: Wouter
+- State: React Context (AppContext, AuthContext)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/somni/src/pages/` — all page components (LogPage, DashboardPage, RelaxPage, CyclesPage, NutritionPage, ShopPage, BadgesPage, AuthPage)
+- `artifacts/somni/src/contexts/` — AuthContext (Supabase auth), AppContext (profile, language)
+- `artifacts/somni/src/i18n/translations.ts` — all EN/UA strings (source of truth for translation keys)
+- `artifacts/somni/src/components/Moonagotchi.tsx` — SVG virtual pet that reacts to sleep hours
+- `artifacts/somni/src/hooks/useLanguage.ts` — translation hook (uses AppContext)
+- `artifacts/somni/src/index.css` — dark space theme, glass-panel utility, starfield animations
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Auth is handled entirely by Supabase; `AuthContext` should not be modified.
+- Language state lives in `AppContext` and is persisted in `localStorage` as `somni_lang`. `AuthPage` manages its own language state since it renders outside `AppDataProvider`.
+- All text strings must go through `translations.ts`; never hardcode UI strings.
+- The `TranslationKey` type is auto-derived from `translations['en']` — always add new keys to both `en` and `ua` objects.
+- `StarBackground` renders with `position: fixed; inset: 0` in CSS, so it fills the viewport regardless of its parent.
+- The app uses `max-w-md mx-auto` mobile-first centering with dark background on the outer wrapper.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Log** — daily sleep entry form (hours, quality, mood, stress, water, caffeine, screen time)
+- **Stats** — 7-day sleep chart, streak counter, smart AI-like tips
+- **Relax** — 4-7-8 breathing exercise + ambient sound generator (Web Audio API)
+- **Cycles** — bedtime calculator based on 90-min sleep cycles
+- **Nutrition** — 7-day water, caffeine, and screen time stats with bar charts
+- **Shop** — buy themes and Moonagotchi accessories with Moon Coins
+- **Badges** — achievement system with 10 unlockable badges + XP/level progress
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Mobile-first layout: `max-w-md mx-auto` centered shell.
+- Dark space glassmorphism theme — never use light backgrounds.
+- All buttons must be functional; no placeholder interactions.
+- Bilingual EN/UA — every string must use translation keys.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Supabase tables `profiles` and `sleep_logs` must exist for full functionality. The app handles `PGRST205` (table not found) and `PGRST116` (row not found) errors gracefully.
+- `useLanguage()` requires `AppDataProvider` to be in the tree. Use raw `translations[lang]` lookups on the auth page.
+- `process.env` is not available in Vite — use `import.meta.env.VITE_*`.
+- Do not use `pnpm dev` at the workspace root; use workflows or `--filter`.
 
 ## Pointers
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

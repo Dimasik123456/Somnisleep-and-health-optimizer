@@ -15,6 +15,8 @@ import DashboardPage from "@/pages/DashboardPage";
 import RelaxPage from "@/pages/RelaxPage";
 import ShopPage from "@/pages/ShopPage";
 import BadgesPage from "@/pages/BadgesPage";
+import CyclesPage from "@/pages/CyclesPage";
+import NutritionPage from "@/pages/NutritionPage";
 import NotFound from "@/pages/not-found";
 import { LogOut, Globe } from "lucide-react";
 
@@ -25,28 +27,34 @@ function Header() {
   const { profile } = useApp();
   const { language, setLanguage, t } = useLanguage();
 
-  const toggleLang = () => {
-    setLanguage(language === 'en' ? 'ua' : 'en');
-  };
-
   return (
-    <header className="sticky top-0 z-50 glass-panel border-b border-white/10 px-4 py-3 flex justify-between items-center bg-background/80 backdrop-blur-xl">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={toggleLang} className="text-white/80 hover:text-white rounded-full">
-          <Globe className="w-5 h-5" />
-        </Button>
-        <div className="flex flex-col">
-          <span className="text-sm font-bold text-white leading-tight">{profile?.username || 'Somni'}</span>
-          <span className="text-xs text-primary font-medium">{profile?.current_theme || 'Midnight'} Theme</span>
+    <header className="sticky top-0 z-50 border-b border-white/8 px-4 py-2.5 flex justify-between items-center bg-[#0d0b14]/85 backdrop-blur-xl">
+      <div className="flex items-center gap-2.5">
+        <button
+          onClick={() => setLanguage(language === 'en' ? 'ua' : 'en')}
+          className="text-xs font-bold text-white/60 hover:text-white bg-white/8 hover:bg-white/15 border border-white/10 rounded-lg px-2.5 py-1.5 transition-all"
+          data-testid="button-lang"
+        >
+          {language === 'en' ? '🇺🇦 UA' : '🇬🇧 EN'}
+        </button>
+        <div className="flex flex-col leading-tight">
+          <span className="text-sm font-bold text-white">{profile?.username || 'Somni'}</span>
+          <span className="text-[10px] text-primary/80">{profile?.current_theme || 'Midnight'}</span>
         </div>
       </div>
-      <div className="flex items-center gap-3">
-        <div className="bg-white/10 px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/10">
-          <span className="text-yellow-400 text-sm">🪙</span>
-          <span className="text-white text-sm font-bold">{profile?.moon_coins || 0}</span>
+      <div className="flex items-center gap-2">
+        <div className="bg-white/8 px-3 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/10">
+          <span className="text-yellow-400 text-xs">🪙</span>
+          <span className="text-white text-sm font-bold">{profile?.moon_coins ?? 0}</span>
         </div>
-        <Button variant="ghost" size="icon" onClick={signOut} className="text-white/60 hover:text-red-400 rounded-full">
-          <LogOut className="w-5 h-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={signOut}
+          className="text-white/40 hover:text-red-400 rounded-xl w-8 h-8"
+          data-testid="button-signout"
+        >
+          <LogOut className="w-4 h-4" />
         </Button>
       </div>
     </header>
@@ -55,23 +63,28 @@ function Header() {
 
 function MainApp() {
   return (
-    <div className="min-h-[100dvh] flex flex-col relative max-w-md mx-auto overflow-hidden shadow-2xl bg-background border-x border-white/5">
+    <div className="relative min-h-[100dvh] w-full flex justify-center bg-[#0d0b14]">
+      {/* Full-screen starfield behind everything */}
       <StarBackground />
-      <Header />
-      
-      <main className="flex-1 overflow-y-auto z-10 custom-scrollbar">
-        <Switch>
-          <Route path="/" component={DashboardPage} />
-          <Route path="/dashboard" component={DashboardPage} />
-          <Route path="/log" component={LogPage} />
-          <Route path="/relax" component={RelaxPage} />
-          <Route path="/shop" component={ShopPage} />
-          <Route path="/badges" component={BadgesPage} />
-          <Route component={NotFound} />
-        </Switch>
-      </main>
 
-      <BottomNav />
+      {/* Centered mobile shell */}
+      <div className="relative z-10 w-full max-w-md flex flex-col min-h-[100dvh] border-x border-white/5 shadow-2xl">
+        <Header />
+        <main className="flex-1 overflow-y-auto pb-14" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(139,92,246,0.3) transparent' }}>
+          <Switch>
+            <Route path="/" component={DashboardPage} />
+            <Route path="/dashboard" component={DashboardPage} />
+            <Route path="/log" component={LogPage} />
+            <Route path="/relax" component={RelaxPage} />
+            <Route path="/cycles" component={CyclesPage} />
+            <Route path="/nutrition" component={NutritionPage} />
+            <Route path="/shop" component={ShopPage} />
+            <Route path="/badges" component={BadgesPage} />
+            <Route component={NotFound} />
+          </Switch>
+        </main>
+        <BottomNav />
+      </div>
     </div>
   );
 }
@@ -81,8 +94,8 @@ function Root() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-background">
-        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[#0d0b14]">
+        <div className="w-12 h-12 border-3 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
