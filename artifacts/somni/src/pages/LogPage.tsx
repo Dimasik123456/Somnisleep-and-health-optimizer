@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi } from '@/components/Moonagotchi';
@@ -14,9 +12,9 @@ import { toast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { Minus, Plus } from 'lucide-react';
+import { createSleepLog, updateProfile } from '@/lib/api';
 
 export default function LogPage() {
-  const { user } = useAuth();
   const { profile, refreshProfile } = useApp();
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
@@ -36,13 +34,11 @@ export default function LogPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
     setSaving(true);
 
     try {
       // 1 — Insert the sleep log
-      const { error: logError } = await supabase.from('sleep_logs').insert({
-        user_id: user.id,
+      await createSleepLog({
         date,
         sleep_hours: sleepHours[0],
         bedtime,
@@ -53,43 +49,37 @@ export default function LogPage() {
         water_ml: water[0],
         coffees,
         screen_time_min: screenTime[0],
-        notes,
+        notes: notes || undefined,
       });
-      if (logError) throw logError;
 
-      // 2 — Update XP/coins only if profile exists
-      let earnedXp = 50;
-      let earnedCoins = 5;
-      if (sleepHours[0] >= 7) earnedXp += 20;
-      if (quality[0] >= 8) { earnedXp += 10; earnedCoins += 10; }
-      if (water[0] >= 2000) earnedXp += 10;
-
+      // 2 — Update XP/coins if profile exists
       if (profile) {
+        let earnedXp = 50;
+        let earnedCoins = 5;
+        if (sleepHours[0] >= 7) earnedXp += 20;
+        if (quality[0] >= 8) { earnedXp += 10; earnedCoins += 10; }
+        if (water[0] >= 2000) earnedXp += 10;
+
         const totalXp = profile.xp + earnedXp;
         const newLevel = Math.floor(totalXp / 500) + 1;
         const levelUpCoins = newLevel > profile.level ? 50 : 0;
         const totalCoins = profile.moon_coins + earnedCoins + levelUpCoins;
 
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .update({ xp: totalXp, level: newLevel, moon_coins: totalCoins })
-          .eq('id', user.id);
-
-        if (profileError) {
-          console.error('Profile update error:', profileError.message);
-        } else {
+        try {
+          await updateProfile({ xp: totalXp, level: newLevel, moon_coins: totalCoins });
           await refreshProfile();
+          toast({
+            title: t('success'),
+            description: `+${earnedXp} XP  +${earnedCoins} 🪙${levelUpCoins > 0 ? `  🎉 Level Up! +${levelUpCoins} 🪙` : ''}`,
+          });
+        } catch (profileErr) {
+          console.error('Profile update error:', profileErr);
+          toast({ title: t('success'), description: 'Sleep logged!' });
         }
-
-        toast({
-          title: t('success'),
-          description: `+${earnedXp} XP  +${earnedCoins} 🪙${levelUpCoins > 0 ? `  🎉 Level Up! +${levelUpCoins} 🪙` : ''}`,
-        });
       } else {
         toast({ title: t('success'), description: 'Sleep logged!' });
       }
 
-      // Reset & navigate
       setLocation('/dashboard');
     } catch (error: any) {
       toast({

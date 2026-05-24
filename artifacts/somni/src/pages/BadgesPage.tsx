@@ -1,27 +1,29 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Trophy, Star, Droplet, Coffee, Smartphone, Clock, Moon, CheckCircle2 } from 'lucide-react';
+import { getSleepLogs, parseSleepHours, type SleepLog } from '@/lib/api';
 
 export default function BadgesPage() {
-  const { user } = useAuth();
   const { profile } = useApp();
   const { t } = useLanguage();
 
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<SleepLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
     const fetchLogs = async () => {
-      const { data } = await supabase.from('sleep_logs').select('*').eq('user_id', user.id);
-      if (data) setLogs(data);
-      setLoading(false);
+      try {
+        const data = await getSleepLogs();
+        setLogs(data);
+      } catch (e) {
+        console.error('Failed to fetch logs:', e);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchLogs();
-  }, [user]);
+  }, []);
 
   const hasFirstDream = logs.length > 0;
   const has3DayStreak = logs.length >= 3;
@@ -30,7 +32,7 @@ export default function BadgesPage() {
     const h = parseInt(l.bedtime?.split(':')[0] ?? '25');
     return h >= 13 && h < 22;
   });
-  const hasSleepChamp = logs.some(l => l.sleep_hours >= 8 && l.quality >= 9);
+  const hasSleepChamp = logs.some(l => parseSleepHours(l) >= 8 && l.quality >= 9);
   const hasHydrationPro = logs.some(l => l.water_ml >= 3000);
   const hasNightOwl = logs.some(l => {
     const h = parseInt(l.bedtime?.split(':')[0] ?? '12');

@@ -1,44 +1,41 @@
 import { useEffect, useState, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi } from '@/components/Moonagotchi';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
 import { Loader2, Zap, Brain, Coffee, Smartphone, Award } from 'lucide-react';
+import { getSleepLogs, parseSleepHours } from '@/lib/api';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
   const { profile } = useApp();
   const { t } = useLanguage();
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<Awaited<ReturnType<typeof getSleepLogs>>>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
     const fetchLogs = async () => {
-      const sevenDaysAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd');
-      const { data, error } = await supabase
-        .from('sleep_logs')
-        .select('*')
-        .eq('user_id', user.id)
-        .gte('date', sevenDaysAgo)
-        .order('date', { ascending: true });
-      if (!error && data) setLogs(data);
-      setLoading(false);
+      try {
+        const sevenDaysAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd');
+        const data = await getSleepLogs(sevenDaysAgo);
+        setLogs(data);
+      } catch (e) {
+        console.error('Failed to fetch logs:', e);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchLogs();
-  }, [user]);
+  }, []);
 
   const { streak, avgSleep, latestLog, chartData } = useMemo(() => {
     if (!logs.length) return { streak: 0, avgSleep: 0, latestLog: null, chartData: [] };
     const streak = logs.length;
-    const avgSleep = logs.reduce((sum, log) => sum + log.sleep_hours, 0) / logs.length;
+    const avgSleep = logs.reduce((sum, log) => sum + parseSleepHours(log), 0) / logs.length;
     const latestLog = logs[logs.length - 1];
     const chartData = logs.map(log => ({
       date: format(parseISO(log.date), 'MMM d'),
-      hours: log.sleep_hours,
+      hours: parseSleepHours(log),
     }));
     return { streak, avgSleep, latestLog, chartData };
   }, [logs]);

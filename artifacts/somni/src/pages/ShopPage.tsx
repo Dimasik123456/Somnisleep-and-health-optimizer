@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi } from '@/components/Moonagotchi';
-import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { updateProfile } from '@/lib/api';
 
 const THEMES = [
   { id: 'Midnight', price: 0, gradient: 'from-indigo-950 to-slate-900' },
@@ -25,7 +23,6 @@ const ACCESSORIES = [
 ];
 
 export default function ShopPage() {
-  const { user } = useAuth();
   const { profile, refreshProfile } = useApp();
   const { t } = useLanguage();
   const [processing, setProcessing] = useState<string | null>(null);
@@ -35,7 +32,7 @@ export default function ShopPage() {
   const currentTheme = profile?.current_theme ?? 'Midnight';
 
   const handleBuyOrEquipTheme = async (themeId: string, price: number) => {
-    if (!user || !profile) {
+    if (!profile) {
       toast({ title: t('error'), description: 'Profile not loaded', variant: 'destructive' });
       return;
     }
@@ -47,12 +44,10 @@ export default function ShopPage() {
       if (!isOwned && coins < price) {
         throw new Error(t('notEnoughCoins'));
       }
-      const update: Record<string, any> = { current_theme: themeId };
+      const update: Record<string, unknown> = { current_theme: themeId };
       if (!isOwned) update.moon_coins = coins - price;
 
-      const { error } = await supabase.from('profiles').update(update).eq('id', user.id);
-      if (error) throw error;
-
+      await updateProfile(update);
       await refreshProfile();
       toast({ title: t('success'), description: `${themeId} theme applied!` });
     } catch (error: any) {
@@ -63,7 +58,7 @@ export default function ShopPage() {
   };
 
   const handleToggleAccessory = async (accId: string, price: number) => {
-    if (!user || !profile) {
+    if (!profile) {
       toast({ title: t('error'), description: 'Profile not loaded', variant: 'destructive' });
       return;
     }
@@ -76,18 +71,11 @@ export default function ShopPage() {
       if (!owned) {
         if (coins < price) throw new Error(t('notEnoughCoins'));
         newAccessories = [...accessories, accId];
-        const { error } = await supabase.from('profiles').update({
-          moon_coins: coins - price,
-          accessories: newAccessories,
-        }).eq('id', user.id);
-        if (error) throw error;
+        await updateProfile({ moon_coins: coins - price, accessories: newAccessories });
         toast({ title: t('success'), description: `${accId} purchased & equipped!` });
       } else {
         newAccessories = accessories.filter(a => a !== accId);
-        const { error } = await supabase.from('profiles').update({
-          accessories: newAccessories,
-        }).eq('id', user.id);
-        if (error) throw error;
+        await updateProfile({ accessories: newAccessories });
         toast({ title: t('success'), description: `${accId} removed.` });
       }
 

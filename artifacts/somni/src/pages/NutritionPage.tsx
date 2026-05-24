@@ -1,33 +1,30 @@
 import { useEffect, useState, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Droplets, Coffee, Smartphone, TrendingUp, TrendingDown } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
 import { Loader2 } from 'lucide-react';
+import { getSleepLogs, type SleepLog } from '@/lib/api';
 
 export default function NutritionPage() {
-  const { user } = useAuth();
   const { t } = useLanguage();
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<SleepLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
     const fetchLogs = async () => {
-      const sevenDaysAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd');
-      const { data } = await supabase
-        .from('sleep_logs')
-        .select('date, water_ml, coffees, screen_time_min')
-        .eq('user_id', user.id)
-        .gte('date', sevenDaysAgo)
-        .order('date', { ascending: true });
-      if (data) setLogs(data);
-      setLoading(false);
+      try {
+        const sevenDaysAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd');
+        const data = await getSleepLogs(sevenDaysAgo);
+        setLogs(data);
+      } catch (e) {
+        console.error('Failed to fetch logs:', e);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchLogs();
-  }, [user]);
+  }, []);
 
   const stats = useMemo(() => {
     if (!logs.length) return null;

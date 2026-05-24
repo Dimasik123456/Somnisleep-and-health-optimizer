@@ -1,0 +1,54 @@
+import { Router, type IRouter } from "express";
+import { eq, gte, desc } from "drizzle-orm";
+import { db, sleepLogsTable, insertSleepLogSchema } from "@workspace/db";
+import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+
+const router: IRouter = Router();
+
+// GET /api/sleep-logs?from=YYYY-MM-DD
+router.get("/", requireAuth, async (req, res) => {
+  const userId = (req as AuthRequest).userId;
+  const fromDate = req.query.from as string | undefined;
+
+  try {
+    let query = db
+      .select()
+      .from(sleepLogsTable)
+      .where(eq(sleepLogsTable.user_id, userId))
+      .$dynamic();
+
+    if (fromDate) {
+      query = query.where(gte(sleepLogsTable.date, fromDate));
+    }
+
+    const rows = await query.orderBy(sleepLogsTable.date);
+    res.json(rows);
+  } catch (e: any) {
+    req.log.error(e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// POST /api/sleep-logs
+router.post("/", requireAuth, async (req, res) => {
+  const userId = (req as AuthRequest).userId;
+  try {
+    const parsed = insertSleepLogSchema.safeParse({ ...req.body, user_id: userId });
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+
+    const rows = await db
+      .insert(sleepLogsTable)
+      .values(parsed.data)
+      .returning();
+
+    res.status(201).json(rows[0]);
+  } catch (e: any) {
+    req.log.error(e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+export default router;

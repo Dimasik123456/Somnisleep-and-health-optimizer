@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from './AuthContext';
 import { Language } from '@/i18n/translations';
+import { getProfile, createProfile } from '@/lib/api';
 
 export interface UserProfile {
   id: string;
@@ -47,7 +47,6 @@ function applyTheme(theme: string) {
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [tablesReady, setTablesReady] = useState(true);
   const [language, setLanguageState] = useState<Language>(() => {
     return (localStorage.getItem('somni_lang') as Language) || 'en';
   });
@@ -66,27 +65,22 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-
-      if (error) {
-        if (error.code === 'PGRST205') {
-          // Tables don't exist yet — show setup banner
-          setTablesReady(false);
-        } else if (error.code !== 'PGRST116') {
-          // PGRST116 = row not found (first login), not an error
-          console.error('Profile error:', error.message);
+      let data: UserProfile;
+      try {
+        data = await getProfile();
+      } catch (e: any) {
+        if (e.status === 404) {
+          // First login — create profile automatically
+          const username = user.email?.split('@')[0] ?? null;
+          data = await createProfile({ username: username ?? undefined });
+        } else {
+          throw e;
         }
-      } else if (data) {
-        setTablesReady(true);
-        setProfile(data as UserProfile);
-        applyTheme(data.current_theme);
       }
+      setProfile(data);
+      applyTheme(data.current_theme);
     } catch (e) {
-      console.error('refreshProfile unexpected error:', e);
+      console.error('refreshProfile error:', e);
     } finally {
       setLoading(false);
     }
@@ -97,7 +91,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [refreshProfile]);
 
   return (
-    <AppContext.Provider value={{ profile, tablesReady, language, setLanguage, refreshProfile, loading }}>
+    <AppContext.Provider value={{ profile, tablesReady: true, language, setLanguage, refreshProfile, loading }}>
       {children}
     </AppContext.Provider>
   );
