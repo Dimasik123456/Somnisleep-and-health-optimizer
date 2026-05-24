@@ -18,7 +18,8 @@ import BadgesPage from "@/pages/BadgesPage";
 import CyclesPage from "@/pages/CyclesPage";
 import NutritionPage from "@/pages/NutritionPage";
 import NotFound from "@/pages/not-found";
-import { LogOut, Globe } from "lucide-react";
+import { SetupBanner } from "@/components/SetupBanner";
+import { LogOut } from "lucide-react";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +63,8 @@ function Header() {
 }
 
 function MainApp() {
+  const { tablesReady } = useApp();
+
   return (
     <div className="relative min-h-[100dvh] w-full flex justify-center bg-[#0d0b14]">
       {/* Full-screen starfield behind everything */}
@@ -70,6 +73,7 @@ function MainApp() {
       {/* Centered mobile shell */}
       <div className="relative z-10 w-full max-w-md flex flex-col min-h-[100dvh] border-x border-white/5 shadow-2xl">
         <Header />
+        {!tablesReady && <SetupBanner />}
         <main className="flex-1 overflow-y-auto pb-14" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(139,92,246,0.3) transparent' }}>
           <Switch>
             <Route path="/" component={DashboardPage} />

@@ -15,6 +15,7 @@ export interface UserProfile {
 
 interface AppContextType {
   profile: UserProfile | null;
+  tablesReady: boolean;
   language: Language;
   setLanguage: (lang: Language) => void;
   refreshProfile: () => Promise<void>;
@@ -23,15 +24,30 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType>({
   profile: null,
+  tablesReady: true,
   language: 'en',
   setLanguage: () => {},
   refreshProfile: async () => {},
   loading: true,
 });
 
+function applyTheme(theme: string) {
+  const map: Record<string, string> = {
+    Aurora: '180 100% 45%',
+    Nebula: '300 85% 58%',
+    Solstice: '30 100% 50%',
+  };
+  if (map[theme]) {
+    document.documentElement.style.setProperty('--primary', map[theme]);
+  } else {
+    document.documentElement.style.removeProperty('--primary');
+  }
+}
+
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [tablesReady, setTablesReady] = useState(true);
   const [language, setLanguageState] = useState<Language>(() => {
     return (localStorage.getItem('somni_lang') as Language) || 'en';
   });
@@ -48,33 +64,29 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
       return;
     }
-    
+
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single();
-        
-      if (error && error.code !== 'PGRST116') {
-        console.error('Error fetching profile:', error);
-      } else if (data) {
-        setProfile(data as UserProfile);
-        
-        // Apply theme if not default
-        if (data.current_theme === 'Aurora') {
-          document.documentElement.style.setProperty('--primary', '180 100% 50%'); // Teal
-        } else if (data.current_theme === 'Nebula') {
-          document.documentElement.style.setProperty('--primary', '300 100% 60%'); // Pink/Purple
-        } else if (data.current_theme === 'Solstice') {
-          document.documentElement.style.setProperty('--primary', '30 100% 50%'); // Orange/Gold
-        } else {
-          // Default Midnight
-          document.documentElement.style.removeProperty('--primary');
+
+      if (error) {
+        if (error.code === 'PGRST205') {
+          // Tables don't exist yet — show setup banner
+          setTablesReady(false);
+        } else if (error.code !== 'PGRST116') {
+          // PGRST116 = row not found (first login), not an error
+          console.error('Profile error:', error.message);
         }
+      } else if (data) {
+        setTablesReady(true);
+        setProfile(data as UserProfile);
+        applyTheme(data.current_theme);
       }
     } catch (e) {
-      console.error(e);
+      console.error('refreshProfile unexpected error:', e);
     } finally {
       setLoading(false);
     }
@@ -85,7 +97,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [refreshProfile]);
 
   return (
-    <AppContext.Provider value={{ profile, language, setLanguage, refreshProfile, loading }}>
+    <AppContext.Provider value={{ profile, tablesReady, language, setLanguage, refreshProfile, loading }}>
       {children}
     </AppContext.Provider>
   );
