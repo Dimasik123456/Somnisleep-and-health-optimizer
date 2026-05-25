@@ -10,7 +10,6 @@ async function getAuthHeaders(): Promise<HeadersInit> {
       'Content-Type': 'application/json',
     };
   } catch (e) {
-    // Normalize Supabase internal errors (may not be Error instances) into proper Errors
     if (e instanceof Error) throw e;
     throw new Error(typeof e === 'string' ? e : 'Authentication failed');
   }
@@ -30,8 +29,6 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     (err as any).status = res.status;
     throw err;
   }
-  // Await explicitly so JSON parse errors are caught inside apiFetch, not leaked as
-  // unhandled rejections from the caller's perspective.
   return (await res.json()) as T;
 }
 
@@ -72,7 +69,7 @@ export interface SleepLog {
   id: string;
   user_id: string;
   date: string;
-  sleep_hours: string | number; // numeric comes back as string from pg
+  sleep_hours: string | number;
   bedtime: string | null;
   wakeups: number;
   quality: number;
@@ -85,7 +82,6 @@ export interface SleepLog {
   created_at: string;
 }
 
-/** Parse sleep_hours to a number regardless of whether pg returns it as a string */
 export function parseSleepHours(log: SleepLog): number {
   return typeof log.sleep_hours === 'string' ? parseFloat(log.sleep_hours) : log.sleep_hours;
 }
@@ -112,4 +108,62 @@ export async function createSleepLog(data: {
     method: 'POST',
     body: JSON.stringify(data),
   });
+}
+
+// ── Friends ──────────────────────────────────────────────────────────────────
+
+export interface FriendProfile {
+  friendship_id: string;
+  id: string;
+  username: string | null;
+  level: number;
+  xp: number;
+  current_theme: string;
+  avg_hours: number;
+  avg_quality: number;
+  log_count: number;
+}
+
+export interface FriendRequest {
+  id: string;
+  requester_id: string;
+  username: string | null;
+  level: number;
+  created_at: string;
+}
+
+export interface UserSearchResult {
+  id: string;
+  username: string | null;
+  level: number;
+  xp: number;
+  relation: 'pending_sent' | 'pending_received' | 'accepted' | null;
+}
+
+export async function searchUsers(q: string): Promise<UserSearchResult[]> {
+  if (q.trim().length < 2) return [];
+  return apiFetch<UserSearchResult[]>(`/friends/search?q=${encodeURIComponent(q.trim())}`);
+}
+
+export async function getFriends(): Promise<FriendProfile[]> {
+  return apiFetch<FriendProfile[]>('/friends');
+}
+
+export async function getFriendRequests(): Promise<FriendRequest[]> {
+  return apiFetch<FriendRequest[]>('/friends/requests');
+}
+
+export async function sendFriendRequest(username: string): Promise<unknown> {
+  return apiFetch<unknown>('/friends/request', {
+    method: 'POST',
+    body: JSON.stringify({ username }),
+  });
+}
+
+export async function acceptFriendRequest(id: string): Promise<unknown> {
+  return apiFetch<unknown>(`/friends/${id}/accept`, { method: 'PUT' });
+}
+
+export async function removeFriend(id: string): Promise<unknown> {
+  return apiFetch<unknown>(`/friends/${id}`, { method: 'DELETE' });
 }

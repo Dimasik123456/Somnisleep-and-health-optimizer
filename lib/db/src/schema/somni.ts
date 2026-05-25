@@ -43,3 +43,18 @@ export const insertSleepLogSchema = createInsertSchema(sleepLogsTable).omit({ id
 export const selectSleepLogSchema = createSelectSchema(sleepLogsTable);
 export type InsertSleepLog = z.infer<typeof insertSleepLogSchema>;
 export type SleepLog = typeof sleepLogsTable.$inferSelect;
+
+// ── Friends ──────────────────────────────────────────────────────────────────
+
+export const friendsTable = pgTable("friends", {
+  id:           uuid("id").primaryKey().defaultRandom(),
+  requester_id: text("requester_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  addressee_id: text("addressee_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  status:       text("status").notNull().default("pending"), // 'pending' | 'accepted' | 'rejected'
+  created_at:   timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertFriendSchema = createInsertSchema(friendsTable).omit({ id: true, created_at: true });
+export const selectFriendSchema = createSelectSchema(friendsTable);
+export type InsertFriend = z.infer<typeof insertFriendSchema>;
+export type Friend = typeof friendsTable.$inferSelect;

@@ -18,6 +18,7 @@ import BadgesPage from "@/pages/BadgesPage";
 import CyclesPage from "@/pages/CyclesPage";
 import NutritionPage from "@/pages/NutritionPage";
 import NotFound from "@/pages/not-found";
+import FriendsPage from "@/pages/FriendsPage";
 import { SetupBanner } from "@/components/SetupBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LogOut } from "lucide-react";
@@ -85,6 +86,7 @@ function MainApp() {
             <Route path="/nutrition" component={NutritionPage} />
             <Route path="/shop" component={ShopPage} />
             <Route path="/badges" component={BadgesPage} />
+            <Route path="/friends" component={FriendsPage} />
             <Route component={NotFound} />
           </Switch>
         </main>
