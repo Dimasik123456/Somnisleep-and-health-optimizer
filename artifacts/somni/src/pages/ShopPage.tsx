@@ -10,10 +10,97 @@ import confetti from 'canvas-confetti';
 const MAX_EQUIPPED = 3;
 
 const THEMES = [
-  { id: 'Midnight', price: 0,   gradient: 'from-indigo-950 to-slate-900' },
-  { id: 'Aurora',   price: 150, gradient: 'from-teal-900 to-cyan-950'    },
-  { id: 'Nebula',   price: 200, gradient: 'from-fuchsia-900 to-purple-950'},
-  { id: 'Solstice', price: 300, gradient: 'from-orange-950 to-amber-900'  },
+  {
+    id: 'midnight',
+    nameKey: 'themeMidnight',
+    styleKey: 'styleSpace',
+    price: 0,
+    wallpaperClass: 'theme-midnight',
+    previewStyle: {
+      background: 'radial-gradient(ellipse 70% 50% at 50% 20%, rgba(100,60,200,0.4) 0%, transparent 70%), linear-gradient(160deg, #060814 0%, #0a0e28 100%)',
+    },
+    accentColor: '#8b5cf6',
+  },
+  {
+    id: 'aurora',
+    nameKey: 'themeAurora',
+    styleKey: 'styleNorthernLights',
+    price: 150,
+    wallpaperClass: 'theme-aurora',
+    previewStyle: {
+      background: 'linear-gradient(160deg, #020d08 0%, #03281a 50%, #02151a 100%)',
+      boxShadow: 'inset 0 0 30px rgba(0,200,130,0.35)',
+    },
+    accentColor: '#00d4a0',
+  },
+  {
+    id: 'pixel8',
+    nameKey: 'themePixel8',
+    styleKey: 'stylePixelArt',
+    price: 200,
+    wallpaperClass: 'theme-pixel8',
+    previewStyle: {
+      background: 'repeating-linear-gradient(0deg,rgba(0,0,0,0.25) 0px,rgba(0,0,0,0.25) 2px,transparent 2px,transparent 8px),repeating-linear-gradient(90deg,rgba(0,80,180,0.15) 0px,rgba(0,80,180,0.15) 16px,rgba(0,20,60,0.5) 16px,rgba(0,20,60,0.5) 32px)',
+      backgroundColor: '#001040',
+    },
+    accentColor: '#38a8ff',
+  },
+  {
+    id: 'aero',
+    nameKey: 'themeAero',
+    styleKey: 'styleAeroGlass',
+    price: 250,
+    wallpaperClass: 'theme-aero',
+    previewStyle: {
+      background: 'radial-gradient(ellipse 80% 70% at 40% 30%, rgba(120,180,255,0.7) 0%, rgba(60,120,220,0.3) 50%, transparent 80%), linear-gradient(160deg, #1a3a6e 0%, #071428 100%)',
+    },
+    accentColor: '#38beff',
+  },
+  {
+    id: 'vaporwave',
+    nameKey: 'themeVaporwave',
+    styleKey: 'styleVaporwave',
+    price: 280,
+    wallpaperClass: 'theme-vaporwave',
+    previewStyle: {
+      background: 'linear-gradient(180deg, #1a0030 0%, #2d0050 25%, #ff2d78 50%, #c040f0 70%, #4000a0 100%)',
+    },
+    accentColor: '#ff40e0',
+  },
+  {
+    id: 'matrix',
+    nameKey: 'themeMatrix',
+    styleKey: 'styleMatrix',
+    price: 300,
+    wallpaperClass: 'theme-matrix',
+    previewStyle: {
+      background: '#000d00',
+      backgroundImage: 'repeating-linear-gradient(90deg,rgba(0,200,0,0.1) 0px,rgba(0,200,0,0.1) 1px,transparent 1px,transparent 18px),repeating-linear-gradient(180deg,rgba(0,255,0,0) 0%,rgba(0,220,0,0.2) 10%,rgba(0,255,0,0) 20%)',
+    },
+    accentColor: '#00e600',
+  },
+  {
+    id: 'nebula',
+    nameKey: 'themaNebula',
+    styleKey: 'styleNebula',
+    price: 200,
+    wallpaperClass: 'theme-nebula',
+    previewStyle: {
+      background: 'radial-gradient(ellipse 70% 60% at 30% 40%, rgba(180,0,255,0.6) 0%, transparent 60%),radial-gradient(ellipse 60% 50% at 75% 60%, rgba(100,0,200,0.5) 0%, transparent 55%),linear-gradient(135deg, #0d0020 0%, #0a001a 100%)',
+    },
+    accentColor: '#c040ff',
+  },
+  {
+    id: 'solstice',
+    nameKey: 'themeSolstice',
+    styleKey: 'styleSolarFlare',
+    price: 300,
+    wallpaperClass: 'theme-solstice',
+    previewStyle: {
+      background: 'radial-gradient(ellipse 80% 70% at 50% 10%, rgba(255,160,0,0.8) 0%, rgba(200,60,0,0.4) 40%, transparent 70%),linear-gradient(160deg, #1a0800 0%, #0f0500 100%)',
+    },
+    accentColor: '#ff8c00',
+  },
 ];
 
 const ACCESSORIES: { id: string; price: number; descEn: string; descUa: string }[] = [
@@ -44,7 +131,7 @@ export default function ShopPage() {
   const equipped:      string[]  = profile?.accessories       ?? [];
   const owned:         string[]  = profile?.owned_accessories ?? [];
   const coins                    = profile?.moon_coins        ?? 0;
-  const currentTheme             = profile?.current_theme     ?? 'Midnight';
+  const currentTheme             = (profile?.current_theme    ?? 'midnight').toLowerCase();
   const currentSkin: MoonSkin    = (profile?.current_skin as MoonSkin) ?? 'default';
   const ownedSkins:  string[]    = profile?.owned_skins       ?? ['default'];
 
@@ -186,10 +273,29 @@ export default function ShopPage() {
             const isOwned    = theme.price === 0 || isEquipped;
             const busy       = processing === theme.id;
             return (
-              <div key={theme.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_14px_rgba(139,92,246,0.2)]' : 'border-white/7'}`}>
-                <div className={`w-full h-12 rounded-xl mb-2.5 bg-gradient-to-br ${theme.gradient} border border-white/8`} />
-                <span className="text-white text-sm font-semibold">{theme.id}</span>
+              <div key={theme.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_18px_rgba(139,92,246,0.25)]' : 'border-white/7'}`}>
+                {/* Wallpaper thumbnail */}
+                <div
+                  className="w-full h-14 rounded-xl mb-2.5 border border-white/10 overflow-hidden relative"
+                  style={theme.previewStyle}
+                >
+                  {isEquipped && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-[10px] font-bold text-white/90 bg-black/30 backdrop-blur-sm px-2 py-0.5 rounded-full">✓</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Name + style badge */}
+                <span className="text-white text-sm font-semibold leading-tight">{t(theme.nameKey as any)}</span>
+                <span
+                  className="text-[10px] font-medium px-2 py-0.5 rounded-full mt-1 mb-2"
+                  style={{ color: theme.accentColor, background: `${theme.accentColor}22`, border: `1px solid ${theme.accentColor}44` }}
+                >
+                  {t(theme.styleKey as any)}
+                </span>
                 <span className="text-[10px] text-white/35 mb-3">{theme.price === 0 ? t('free') : `🪙 ${theme.price}`}</span>
+
                 <button disabled={isEquipped || busy || !profile} onClick={() => handleTheme(theme.id, theme.price)}
                   className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
                   {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto"/> : isEquipped ? t('equipped') : isOwned ? t('equip') : t('buy')}

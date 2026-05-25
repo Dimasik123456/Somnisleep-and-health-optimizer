@@ -152,6 +152,24 @@ export const translations = {
     skinNeon: "Neon Glow",
     skinNeonDesc: "Electric cyan moon 💚",
     profile: "Profile",
+    // Theme names
+    themeMidnight: "Midnight",
+    themeAurora: "Aurora",
+    themePixel8: "Pixel 8-Bit",
+    themeAero: "Aero Glass",
+    themeVaporwave: "Vaporwave",
+    themeMatrix: "Matrix",
+    themaNebula: "Nebula",
+    themeSolstice: "Solar Flare",
+    // Theme style labels
+    styleSpace: "Space",
+    styleNorthernLights: "Northern Lights",
+    stylePixelArt: "Pixel Art",
+    styleAeroGlass: "Aero Glass",
+    styleVaporwave: "Vaporwave",
+    styleMatrix: "Matrix",
+    styleNebula: "Nebula",
+    styleSolarFlare: "Solar Flare",
   },
   ua: {
     appName: "Somni: Сон і Здоров'я",
@@ -306,6 +324,24 @@ export const translations = {
     skinNeon: "Неон",
     skinNeonDesc: "Електричний блакитний місяць 💚",
     profile: "Профіль",
+    // Theme names
+    themeMidnight: "Північ",
+    themeAurora: "Аврора",
+    themePixel8: "Піксель 8-Біт",
+    themeAero: "Аеро Скло",
+    themeVaporwave: "Вейпорвейв",
+    themeMatrix: "Матриця",
+    themaNebula: "Туманність",
+    themeSolstice: "Сонячний спалах",
+    // Theme style labels
+    styleSpace: "Космос",
+    styleNorthernLights: "Північне сяйво",
+    stylePixelArt: "Піксель Арт",
+    styleAeroGlass: "Аеро Скло",
+    styleVaporwave: "Вейпорвейв",
+    styleMatrix: "Матриця",
+    styleNebula: "Туманність",
+    styleSolarFlare: "Сонячний спалах",
   }
 };
 

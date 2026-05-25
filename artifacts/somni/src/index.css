@@ -256,7 +256,354 @@ button:not(:disabled):active,
 
 /* Slider thumb styling */
 input[type="range"] {
-  accent-color: hsl(258, 75%, 60%);
+  accent-color: hsl(var(--primary));
+}
+
+/* ── Theme Wallpapers ─────────────────────────────────────── */
+
+/* MIDNIGHT (default) — keep existing starfield, no extra body class needed */
+body.theme-midnight .stars-container {
+  display: block;
+}
+
+/* AURORA — animated green/teal aurora waves */
+@keyframes aurora-wave {
+  0%   { transform: translateX(-20%) skewX(-8deg) scaleY(1);   opacity: 0.55; }
+  33%  { transform: translateX(10%)  skewX(4deg)  scaleY(1.15);opacity: 0.75; }
+  66%  { transform: translateX(-5%)  skewX(-4deg) scaleY(0.9); opacity: 0.6;  }
+  100% { transform: translateX(-20%) skewX(-8deg) scaleY(1);   opacity: 0.55; }
+}
+@keyframes aurora-wave2 {
+  0%   { transform: translateX(15%)  skewX(6deg)  scaleY(1.1); opacity: 0.4; }
+  40%  { transform: translateX(-12%) skewX(-5deg) scaleY(0.85);opacity: 0.65;}
+  80%  { transform: translateX(5%)   skewX(3deg)  scaleY(1.2); opacity: 0.5; }
+  100% { transform: translateX(15%)  skewX(6deg)  scaleY(1.1); opacity: 0.4; }
+}
+body.theme-aurora .stars-container {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(0,30,20,0.9) 0%, transparent 70%),
+    linear-gradient(180deg, #020d08 0%, #020e10 100%);
+}
+body.theme-aurora .stars-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      transparent 0%,
+      rgba(0,200,130,0.18) 20%,
+      rgba(0,220,160,0.28) 35%,
+      rgba(0,180,120,0.15) 50%,
+      transparent 70%),
+    linear-gradient(175deg,
+      transparent 10%,
+      rgba(20,255,180,0.12) 30%,
+      rgba(0,200,150,0.22) 45%,
+      transparent 65%);
+  animation: aurora-wave 8s ease-in-out infinite;
+}
+body.theme-aurora .stars-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(185deg,
+      transparent 15%,
+      rgba(0,150,200,0.15) 35%,
+      rgba(0,210,170,0.2) 50%,
+      rgba(20,255,160,0.1) 60%,
+      transparent 75%);
+  animation: aurora-wave2 11s ease-in-out infinite;
+  border-radius: 0;
+  top: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+}
+
+/* PIXEL8 — pixelated grid + scanlines */
+body.theme-pixel8 .stars-container {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px,
+      transparent 2px, transparent 8px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0,100,200,0.08) 0px, rgba(0,100,200,0.08) 1px,
+      transparent 1px, transparent 16px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0,80,180,0.12) 0px, rgba(0,80,180,0.12) 16px,
+      rgba(0,30,80,0.3) 16px, rgba(0,30,80,0.3) 32px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(0,20,60,0.5) 0px, rgba(0,20,60,0.5) 16px,
+      rgba(0,10,40,0.7) 16px, rgba(0,10,40,0.7) 32px
+    );
+  image-rendering: pixelated;
+}
+body.theme-pixel8 .stars-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(0,180,255,0.2) 0%, transparent 30%),
+    radial-gradient(circle at 75% 60%, rgba(255,60,140,0.18) 0%, transparent 28%),
+    radial-gradient(circle at 50% 80%, rgba(80,0,200,0.18) 0%, transparent 35%);
+}
+body.theme-pixel8 .stars-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px
+  );
+  top: auto; left: auto; width: auto; height: auto;
+  border-radius: 0; transform: none;
+}
+
+/* AERO — Windows 7 translucent glass orb */
+body.theme-aero .stars-container {
+  background:
+    radial-gradient(ellipse 70% 60% at 40% 35%, rgba(120,180,255,0.55) 0%, rgba(60,120,220,0.2) 50%, transparent 75%),
+    radial-gradient(ellipse 50% 70% at 70% 70%, rgba(180,220,255,0.3) 0%, transparent 60%),
+    linear-gradient(160deg, #1a3a6e 0%, #0d2145 40%, #071428 100%);
+}
+body.theme-aero .stars-container::before {
+  content: '';
+  position: absolute;
+  top: 5%;
+  left: 10%;
+  width: 55%;
+  height: 55%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%,
+    rgba(220,240,255,0.55) 0%,
+    rgba(140,190,255,0.35) 30%,
+    rgba(80,140,240,0.15) 60%,
+    transparent 80%);
+  filter: blur(18px);
+}
+body.theme-aero .stars-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(150,200,255,0.08) 0%, transparent 50%),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0px, transparent 60px,
+      rgba(200,230,255,0.03) 60px, rgba(200,230,255,0.03) 62px
+    );
+  top: auto; left: auto; width: auto; height: auto;
+  border-radius: 0; transform: none;
+}
+
+/* VAPORWAVE — perspective grid + pink/purple sunset */
+@keyframes vaporwave-scan {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(40px); }
+}
+body.theme-vaporwave .stars-container {
+  background:
+    linear-gradient(180deg,
+      #1a0030 0%,
+      #2d0050 20%,
+      #ff2d78 48%,
+      #ff6eb0 52%,
+      #c040f0 65%,
+      #4000a0 100%);
+}
+body.theme-vaporwave .stars-container::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,40,180,0.55) 0px, rgba(255,40,180,0.55) 1px,
+      transparent 1px, transparent 30px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(200,0,255,0.4) 0px, rgba(200,0,255,0.4) 1px,
+      transparent 1px, transparent 40px
+    );
+  transform: perspective(300px) rotateX(55deg);
+  transform-origin: bottom center;
+}
+body.theme-vaporwave .stars-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52%;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255,100,200,0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 80%, rgba(255,200,255,0.2) 0%, transparent 60%);
+  top: auto; left: auto; width: auto; height: auto;
+  border-radius: 0; transform: none;
+}
+
+/* MATRIX — animated green rain columns */
+@keyframes matrix-fall-a {
+  0%   { background-position: 0 -200%; }
+  100% { background-position: 0 200%; }
+}
+@keyframes matrix-fall-b {
+  0%   { background-position: 0 -100%; }
+  100% { background-position: 0 300%; }
+}
+body.theme-matrix .stars-container {
+  background: #000d00;
+}
+body.theme-matrix .stars-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(0,255,0,0) 0%,
+      rgba(0,255,0,0) 8%,
+      rgba(0,220,0,0.08) 10%,
+      rgba(0,255,0,0) 12%,
+      rgba(0,255,0,0) 22%,
+      rgba(0,200,0,0.12) 24%,
+      rgba(0,255,0,0) 26%,
+      rgba(0,255,0,0) 40%,
+      rgba(0,180,0,0.07) 42%,
+      rgba(0,255,0,0) 44%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0,200,0,0.06) 0px, rgba(0,200,0,0.06) 1px,
+      transparent 1px, transparent 18px
+    );
+  animation: matrix-fall-a 4s linear infinite;
+}
+body.theme-matrix .stars-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(0,255,0,0) 0%,
+      rgba(0,255,0,0) 15%,
+      rgba(0,230,0,0.1) 18%,
+      rgba(0,255,0,0) 21%,
+      rgba(0,255,0,0) 35%,
+      rgba(0,200,0,0.08) 37%,
+      rgba(0,255,0,0) 40%
+    ),
+    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(0,80,0,0.8) 0%, transparent 70%);
+  animation: matrix-fall-b 6.5s linear infinite;
+  top: auto; left: auto; width: auto; height: auto;
+  border-radius: 0; transform: none;
+}
+
+/* NEBULA — radial glow pulse animation */
+@keyframes nebula-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(1);    }
+  50%       { opacity: 1;    transform: scale(1.08); }
+}
+@keyframes nebula-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg);   }
+  33%       { transform: translate(10px, -8px) rotate(3deg); }
+  66%       { transform: translate(-8px, 5px) rotate(-2deg); }
+}
+body.theme-nebula .stars-container {
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(180,0,255,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 75% 60%, rgba(100,0,200,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 55% 20%, rgba(220,60,255,0.2) 0%, transparent 60%),
+    linear-gradient(135deg, #0d0020 0%, #1a0035 50%, #0a001a 100%);
+}
+body.theme-nebula .stars-container::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle,
+    rgba(220,100,255,0.3) 0%,
+    rgba(160,0,255,0.2) 40%,
+    transparent 70%);
+  filter: blur(30px);
+  animation: nebula-pulse 6s ease-in-out infinite;
+}
+body.theme-nebula .stars-container::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 40%;
+  width: 50%;
+  height: 50%;
+  background: radial-gradient(circle,
+    rgba(255,60,200,0.2) 0%,
+    rgba(180,0,255,0.15) 40%,
+    transparent 70%);
+  filter: blur(20px);
+  animation: nebula-drift 9s ease-in-out infinite;
+  border-radius: 50%;
+  transform: none;
+}
+
+/* SOLSTICE — orange/amber radial burst + warm pulse */
+@keyframes solstice-pulse {
+  0%, 100% { opacity: 0.8; transform: translateX(-50%) scale(1);    }
+  50%       { opacity: 1;   transform: translateX(-50%) scale(1.12); }
+}
+body.theme-solstice .stars-container {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(255,140,0,0.5) 0%, rgba(200,60,0,0.3) 40%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 30% 70%, rgba(255,80,0,0.25) 0%, transparent 55%),
+    linear-gradient(160deg, #1a0800 0%, #2d0f00 40%, #0f0500 100%);
+}
+body.theme-solstice .stars-container::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255,200,60,0.55) 0%,
+    rgba(255,120,0,0.35) 35%,
+    rgba(200,50,0,0.15) 65%,
+    transparent 80%);
+  filter: blur(12px);
+  animation: solstice-pulse 5s ease-in-out infinite;
+}
+body.theme-solstice .stars-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 15%,
+      rgba(255,160,0,0.06) 0deg,
+      transparent 8deg,
+      transparent 18deg,
+      rgba(255,100,0,0.04) 20deg
+    );
+  top: auto; left: auto; width: auto; height: auto;
+  border-radius: 0; transform: none;
 }
 
 @layer utilities {

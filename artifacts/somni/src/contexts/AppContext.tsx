@@ -36,14 +36,26 @@ const AppContext = createContext<AppContextType>({
   loading: true,
 });
 
+const THEME_CONFIG: Record<string, { primary: string; bodyClass: string }> = {
+  midnight: { primary: '258 75% 60%', bodyClass: 'theme-midnight' },
+  aurora:   { primary: '165 90% 42%', bodyClass: 'theme-aurora'   },
+  pixel8:   { primary: '210 100% 56%', bodyClass: 'theme-pixel8'  },
+  aero:     { primary: '205 100% 50%', bodyClass: 'theme-aero'    },
+  vaporwave:{ primary: '300 100% 60%', bodyClass: 'theme-vaporwave'},
+  matrix:   { primary: '120 100% 40%', bodyClass: 'theme-matrix'  },
+  nebula:   { primary: '290 85% 58%', bodyClass: 'theme-nebula'   },
+  solstice: { primary: '30 100% 50%',  bodyClass: 'theme-solstice' },
+};
+
+const ALL_THEME_CLASSES = Object.values(THEME_CONFIG).map(c => c.bodyClass);
+
 function applyTheme(theme: string) {
-  const map: Record<string, string> = {
-    Aurora: '180 100% 45%',
-    Nebula: '300 85% 58%',
-    Solstice: '30 100% 50%',
-  };
-  if (map[theme]) {
-    document.documentElement.style.setProperty('--primary', map[theme]);
+  const key = theme.toLowerCase();
+  const cfg = THEME_CONFIG[key];
+  ALL_THEME_CLASSES.forEach(cls => document.body.classList.remove(cls));
+  if (cfg) {
+    document.documentElement.style.setProperty('--primary', cfg.primary);
+    document.body.classList.add(cfg.bodyClass);
   } else {
     document.documentElement.style.removeProperty('--primary');
   }
