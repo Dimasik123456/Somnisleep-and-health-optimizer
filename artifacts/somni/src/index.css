@@ -407,8 +407,8 @@ body.theme-aero .stars-container::after {
 
 /* VAPORWAVE — perspective grid + pink/purple sunset */
 @keyframes vaporwave-scan {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(40px); }
+  0%   { background-position: 0 0,   0 0; }
+  100% { background-position: 0 30px, 0 0; }
 }
 body.theme-vaporwave .stars-container {
   background:
@@ -440,6 +440,7 @@ body.theme-vaporwave .stars-container::before {
     );
   transform: perspective(300px) rotateX(55deg);
   transform-origin: bottom center;
+  animation: vaporwave-scan 1.2s linear infinite;
 }
 body.theme-vaporwave .stars-container::after {
   content: '';
