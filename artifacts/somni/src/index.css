@@ -265,6 +265,16 @@ body.theme-midnight .stars-container {
   display: block;
 }
 
+/* Per-theme --background overrides so the full viewport reflects the theme */
+body.theme-midnight { --background: 228 50% 6%; }
+body.theme-aurora   { --background: 160 85% 3%; }
+body.theme-pixel8   { --background: 215 100% 4%; }
+body.theme-aero     { --background: 213 75% 5%; }
+body.theme-vaporwave{ --background: 270 100% 9%; }
+body.theme-matrix   { --background: 120 100% 3%; }
+body.theme-nebula   { --background: 270 100% 6%; }
+body.theme-solstice { --background: 20 100% 4%; }
+
 /* AURORA — animated green/teal aurora waves */
 @keyframes aurora-wave {
   0%   { transform: translateX(-20%) skewX(-8deg) scaleY(1);   opacity: 0.55; }
