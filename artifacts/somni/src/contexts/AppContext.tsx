@@ -68,9 +68,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       let data: UserProfile;
       try {
         data = await getProfile();
-      } catch (e: any) {
-        if (e.status === 404) {
-          // First login — create profile automatically
+      } catch (raw: unknown) {
+        // Normalize non-Error exceptions from Supabase or network layer
+        const e = raw instanceof Error ? raw : new Error(String(raw));
+        if ((e as any).status === 404) {
           const username = user.email?.split('@')[0] ?? null;
           data = await createProfile({ username: username ?? undefined });
         } else {
@@ -79,15 +80,20 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       }
       setProfile(data);
       applyTheme(data.current_theme);
-    } catch (e) {
-      console.error('refreshProfile error:', e);
+    } catch (raw: unknown) {
+      const e = raw instanceof Error ? raw : new Error(String(raw));
+      console.error('refreshProfile error:', e.message);
     } finally {
       setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    refreshProfile();
+    // Explicit .catch so the Promise returned by refreshProfile never becomes an
+    // unhandled rejection if something unforeseen slips through the inner try/catch.
+    refreshProfile().catch((err: unknown) => {
+      console.error('refreshProfile unhandled:', err instanceof Error ? err.message : String(err));
+    });
   }, [refreshProfile]);
 
   return (

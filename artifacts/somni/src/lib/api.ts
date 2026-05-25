@@ -1,12 +1,19 @@
 import { supabase } from '@/lib/supabase';
 
 async function getAuthHeaders(): Promise<HeadersInit> {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error('Not authenticated');
-  return {
-    'Authorization': `Bearer ${session.access_token}`,
-    'Content-Type': 'application/json',
-  };
+  try {
+    const result = await supabase.auth.getSession();
+    const session = result?.data?.session ?? null;
+    if (!session) throw new Error('Not authenticated');
+    return {
+      'Authorization': `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    };
+  } catch (e) {
+    // Normalize Supabase internal errors (may not be Error instances) into proper Errors
+    if (e instanceof Error) throw e;
+    throw new Error(typeof e === 'string' ? e : 'Authentication failed');
+  }
 }
 
 const API = '/api';
@@ -23,7 +30,9 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     (err as any).status = res.status;
     throw err;
   }
-  return res.json() as Promise<T>;
+  // Await explicitly so JSON parse errors are caught inside apiFetch, not leaked as
+  // unhandled rejections from the caller's perspective.
+  return (await res.json()) as T;
 }
 
 // ── Profile ──────────────────────────────────────────────────────────────────

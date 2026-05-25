@@ -19,6 +19,7 @@ import CyclesPage from "@/pages/CyclesPage";
 import NutritionPage from "@/pages/NutritionPage";
 import NotFound from "@/pages/not-found";
 import { SetupBanner } from "@/components/SetupBanner";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LogOut } from "lucide-react";
 
 const queryClient = new QueryClient();
@@ -117,16 +118,18 @@ function Root() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AuthProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Root />
-          </WouterRouter>
-        </AuthProvider>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <AuthProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Root />
+            </WouterRouter>
+          </AuthProvider>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
