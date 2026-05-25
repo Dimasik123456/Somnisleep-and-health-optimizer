@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
+import { ThemePreviewOverlay, type PreviewTheme } from '@/components/ThemePreviewOverlay';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, ShoppingBag } from 'lucide-react';
+import { Loader2, ShoppingBag, Eye } from 'lucide-react';
 import { updateProfile } from '@/lib/api';
 import confetti from 'canvas-confetti';
 
@@ -127,6 +128,7 @@ export default function ShopPage() {
   const { profile, refreshProfile } = useApp();
   const { t, language } = useLanguage();
   const [processing, setProcessing] = useState<string | null>(null);
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme | null>(null);
 
   const equipped:      string[]  = profile?.accessories       ?? [];
   const owned:         string[]  = profile?.owned_accessories ?? [];
@@ -139,8 +141,9 @@ export default function ShopPage() {
   const slotsUsed = equipped.length;
 
   // ── Theme handlers ──────────────────────────────────────────────────────────
-  const handleBuyOrEquipTheme = async (themeId: string, price: number) => {
-    if (!profile || currentTheme === themeId) return;
+  // Returns true on success, false on failure (so preview confirm can be transactional)
+  const handleBuyOrEquipTheme = async (themeId: string, price: number): Promise<boolean> => {
+    if (!profile || currentTheme === themeId) return false;
     setProcessing(themeId);
     try {
       const isOwned = ownedThemes.includes(themeId) || price === 0;
@@ -154,10 +157,25 @@ export default function ShopPage() {
       await refreshProfile();
       if (!isOwned) fireConfetti();
       toast({ title: t('themeApplied') });
+      return true;
     } catch (e: any) {
       toast({ title: t('error'), description: e.message, variant: 'destructive' });
+      return false;
     } finally { setProcessing(null); }
   };
+
+  // ── Preview confirm (called from overlay's Apply/Buy button) ────────────────
+  // Throws on failure so the overlay can keep confirmedRef=false and restore the old theme
+  const handleConfirmPreview = useCallback(async () => {
+    if (!previewTheme) return;
+    const success = await handleBuyOrEquipTheme(previewTheme.id, previewTheme.price);
+    if (success) {
+      setPreviewTheme(null);
+    } else {
+      throw new Error('theme_apply_failed');
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewTheme]);
 
   // ── Accessory handlers ──────────────────────────────────────────────────────
   const handleBuyAccessory = async (accId: string, price: number) => {
@@ -232,6 +250,19 @@ export default function ShopPage() {
   };
 
   return (
+    <>
+    {/* Full-screen theme preview overlay */}
+    {previewTheme && (
+      <ThemePreviewOverlay
+        theme={previewTheme}
+        isOwned={ownedThemes.includes(previewTheme.id) || previewTheme.price === 0}
+        isEquipped={currentTheme === previewTheme.id}
+        coins={coins}
+        processing={processing === previewTheme.id}
+        onConfirm={handleConfirmPreview}
+        onClose={() => setPreviewTheme(null)}
+      />
+    )}
     <div className="pb-4 px-4 pt-4 space-y-5 animate-in fade-in duration-500" data-testid="page-shop">
 
       {/* Preview moon + coins */}
@@ -279,17 +310,23 @@ export default function ShopPage() {
             const busy       = processing === theme.id;
             return (
               <div key={theme.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_18px_rgba(139,92,246,0.25)]' : isOwned ? 'border-white/15' : 'border-white/7'}`}>
-                {/* Wallpaper thumbnail */}
-                <div
-                  className="w-full h-14 rounded-xl mb-2.5 border border-white/10 overflow-hidden relative"
+                {/* Wallpaper thumbnail — tapping opens full-screen preview */}
+                <button
+                  className="w-full h-14 rounded-xl mb-2.5 border border-white/10 overflow-hidden relative group focus:outline-none"
                   style={theme.previewStyle}
+                  onClick={() => setPreviewTheme(theme)}
+                  aria-label={`Preview ${theme.id} theme`}
                 >
                   {isEquipped && (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <span className="text-[10px] font-bold text-white/90 bg-black/30 backdrop-blur-sm px-2 py-0.5 rounded-full">✓</span>
                     </div>
                   )}
-                </div>
+                  {/* Eye icon hint on hover */}
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity bg-black/30 backdrop-blur-[1px]">
+                    <Eye className="w-4 h-4 text-white drop-shadow" />
+                  </div>
+                </button>
 
                 {/* Name + style badge */}
                 <span className="text-white text-sm font-semibold leading-tight">{t(theme.nameKey as any)}</span>
@@ -299,9 +336,18 @@ export default function ShopPage() {
                 >
                   {t(theme.styleKey as any)}
                 </span>
-                <span className={`text-[10px] mb-3 ${isOwned && theme.price > 0 ? 'text-green-400' : 'text-white/35'}`}>
+                <span className={`text-[10px] mb-2 ${isOwned && theme.price > 0 ? 'text-green-400' : 'text-white/35'}`}>
                   {theme.price === 0 ? t('free') : isOwned ? (language === 'ua' ? '✓ Куплено' : '✓ Owned') : `🪙 ${theme.price}`}
                 </span>
+
+                {/* Preview button */}
+                <button
+                  onClick={() => setPreviewTheme(theme)}
+                  className="w-full py-1.5 rounded-xl text-[10px] font-semibold mb-1.5 flex items-center justify-center gap-1 bg-white/6 hover:bg-white/12 border border-white/10 text-white/60 hover:text-white transition-all active:scale-95"
+                >
+                  <Eye className="w-3 h-3" />
+                  {t('previewTheme')}
+                </button>
 
                 <button disabled={isEquipped || busy || !profile} onClick={() => handleBuyOrEquipTheme(theme.id, theme.price)}
                   className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : isOwned ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-white' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
@@ -397,5 +443,6 @@ export default function ShopPage() {
       </section>
 
     </div>
+    </>
   );
 }
