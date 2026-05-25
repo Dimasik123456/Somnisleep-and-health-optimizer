@@ -1,5 +1,6 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -64,31 +65,57 @@ function Header() {
   );
 }
 
+const pageTransition = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit:    { opacity: 0, y: -8 },
+};
+
+function AnimatedRoutes() {
+  const [location] = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location}
+        variants={pageTransition}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="min-h-full"
+      >
+        <Switch>
+          <Route path="/" component={DashboardPage} />
+          <Route path="/dashboard" component={DashboardPage} />
+          <Route path="/log" component={LogPage} />
+          <Route path="/relax" component={RelaxPage} />
+          <Route path="/cycles" component={CyclesPage} />
+          <Route path="/nutrition" component={NutritionPage} />
+          <Route path="/shop" component={ShopPage} />
+          <Route path="/badges" component={BadgesPage} />
+          <Route path="/friends" component={FriendsPage} />
+          <Route component={NotFound} />
+        </Switch>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 function MainApp() {
   const { tablesReady } = useApp();
 
   return (
     <div className="relative min-h-[100dvh] w-full flex justify-center bg-[#0d0b14]">
-      {/* Full-screen starfield behind everything */}
       <StarBackground />
-
-      {/* Centered mobile shell */}
       <div className="relative z-10 w-full max-w-md flex flex-col min-h-[100dvh] border-x border-white/5 shadow-2xl">
         <Header />
         {!tablesReady && <SetupBanner />}
-        <main className="flex-1 overflow-y-auto pb-14" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(139,92,246,0.3) transparent' }}>
-          <Switch>
-            <Route path="/" component={DashboardPage} />
-            <Route path="/dashboard" component={DashboardPage} />
-            <Route path="/log" component={LogPage} />
-            <Route path="/relax" component={RelaxPage} />
-            <Route path="/cycles" component={CyclesPage} />
-            <Route path="/nutrition" component={NutritionPage} />
-            <Route path="/shop" component={ShopPage} />
-            <Route path="/badges" component={BadgesPage} />
-            <Route path="/friends" component={FriendsPage} />
-            <Route component={NotFound} />
-          </Switch>
+        <main
+          className="flex-1 overflow-y-auto pb-14"
+          style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(139,92,246,0.3) transparent' }}
+        >
+          <AnimatedRoutes />
         </main>
         <BottomNav />
       </div>

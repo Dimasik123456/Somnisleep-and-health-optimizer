@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Trophy, Star, Droplet, Coffee, Smartphone, Clock, Moon, CheckCircle2 } from 'lucide-react';
+import { Trophy, Star, Droplet, Coffee, Smartphone, Clock, Moon, CheckCircle2, Sparkles } from 'lucide-react';
 import { getSleepLogs, parseSleepHours, type SleepLog } from '@/lib/api';
 
 export default function BadgesPage() {
@@ -10,6 +10,7 @@ export default function BadgesPage() {
 
   const [logs, setLogs] = useState<SleepLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [moonBooperUnlocked, setMoonBooperUnlocked] = useState(false);
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -23,6 +24,8 @@ export default function BadgesPage() {
       }
     };
     fetchLogs();
+    // Check Easter egg badge from localStorage
+    setMoonBooperUnlocked(localStorage.getItem('somni_moon_booper') === 'true');
   }, []);
 
   const hasFirstDream = logs.length > 0;
@@ -43,21 +46,24 @@ export default function BadgesPage() {
   const hasLevel5 = (profile?.level || 1) >= 5;
 
   const BADGES = [
-    { id: 'first', icon: Moon, name: t('badgeFirstDream'), desc: t('badgeFirstDreamDesc'), unlocked: hasFirstDream },
-    { id: 'streak3', icon: Star, name: t('badge3Day'), desc: t('badge3DayDesc'), unlocked: has3DayStreak },
-    { id: 'streak7', icon: Trophy, name: t('badgeWeek'), desc: t('badgeWeekDesc'), unlocked: hasWeekWarrior },
-    { id: 'early', icon: Clock, name: t('badgeEarly'), desc: t('badgeEarlyDesc'), unlocked: hasEarlyBird },
-    { id: 'champ', icon: CheckCircle2, name: t('badgeChamp'), desc: t('badgeChampDesc'), unlocked: hasSleepChamp },
-    { id: 'water', icon: Droplet, name: t('badgeHydro'), desc: t('badgeHydroDesc'), unlocked: hasHydrationPro },
-    { id: 'owl', icon: Moon, name: t('badgeOwl'), desc: t('badgeOwlDesc'), unlocked: hasNightOwl },
-    { id: 'nocaf', icon: Coffee, name: t('badgeNoCaf'), desc: t('badgeNoCafDesc'), unlocked: hasCaffeineFree },
-    { id: 'noscreen', icon: Smartphone, name: t('badgeNoScreen'), desc: t('badgeNoScreenDesc'), unlocked: hasScreenDetox },
-    { id: 'lvl5', icon: Trophy, name: t('badgeLvl5'), desc: t('badgeLvl5Desc'), unlocked: hasLevel5 },
+    { id: 'first',    icon: Moon,         name: t('badgeFirstDream'),  desc: t('badgeFirstDreamDesc'),  unlocked: hasFirstDream,      secret: false },
+    { id: 'streak3',  icon: Star,         name: t('badge3Day'),        desc: t('badge3DayDesc'),        unlocked: has3DayStreak,      secret: false },
+    { id: 'streak7',  icon: Trophy,       name: t('badgeWeek'),        desc: t('badgeWeekDesc'),        unlocked: hasWeekWarrior,     secret: false },
+    { id: 'early',    icon: Clock,        name: t('badgeEarly'),       desc: t('badgeEarlyDesc'),       unlocked: hasEarlyBird,       secret: false },
+    { id: 'champ',    icon: CheckCircle2, name: t('badgeChamp'),       desc: t('badgeChampDesc'),       unlocked: hasSleepChamp,      secret: false },
+    { id: 'water',    icon: Droplet,      name: t('badgeHydro'),       desc: t('badgeHydroDesc'),       unlocked: hasHydrationPro,    secret: false },
+    { id: 'owl',      icon: Moon,         name: t('badgeOwl'),         desc: t('badgeOwlDesc'),         unlocked: hasNightOwl,        secret: false },
+    { id: 'nocaf',    icon: Coffee,       name: t('badgeNoCaf'),       desc: t('badgeNoCafDesc'),       unlocked: hasCaffeineFree,    secret: false },
+    { id: 'noscreen', icon: Smartphone,   name: t('badgeNoScreen'),    desc: t('badgeNoScreenDesc'),    unlocked: hasScreenDetox,     secret: false },
+    { id: 'lvl5',     icon: Trophy,       name: t('badgeLvl5'),        desc: t('badgeLvl5Desc'),        unlocked: hasLevel5,          secret: false },
+    { id: 'booper',   icon: Sparkles,     name: t('badgeMoonBooper'),  desc: t('badgeMoonBooperDesc'),  unlocked: moonBooperUnlocked, secret: true  },
   ];
 
   const currentXp = profile?.xp || 0;
   const xpInCurrentLevel = currentXp % 500;
   const progressPercent = (xpInCurrentLevel / 500) * 100;
+
+  const unlockedCount = BADGES.filter(b => b.unlocked).length;
 
   return (
     <div className="pb-4 px-4 pt-4 space-y-5 animate-in fade-in duration-500" data-testid="page-badges">
@@ -89,18 +95,32 @@ export default function BadgesPage() {
 
       {/* Badges grid */}
       <div>
-        <h2 className="text-sm font-semibold mb-3 text-white/70 pl-1">{t('achievements')}</h2>
+        <div className="flex items-center justify-between mb-3 pl-1">
+          <h2 className="text-sm font-semibold text-white/70">{t('achievements')}</h2>
+          <span className="text-xs text-white/35">{unlockedCount}/{BADGES.length}</span>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {BADGES.map(badge => (
             <div
               key={badge.id}
-              className={`bg-white/5 backdrop-blur-md border rounded-2xl p-3.5 flex flex-col gap-2 transition-all ${
+              className={`relative bg-white/5 backdrop-blur-md border rounded-2xl p-3.5 flex flex-col gap-2 transition-all ${
                 badge.unlocked
-                  ? 'border-primary/40 shadow-[0_0_12px_rgba(139,92,246,0.15)] bg-primary/8'
+                  ? badge.secret
+                    ? 'border-yellow-400/50 shadow-[0_0_16px_rgba(250,204,21,0.2)] bg-yellow-400/5'
+                    : 'border-primary/40 shadow-[0_0_12px_rgba(139,92,246,0.15)] bg-primary/8'
                   : 'border-white/8 opacity-45 grayscale'
               }`}
             >
-              <div className={`p-2 rounded-xl w-fit ${badge.unlocked ? 'bg-primary/20 text-primary' : 'bg-white/8 text-white/40'}`}>
+              {badge.secret && badge.unlocked && (
+                <span className="absolute top-2 right-2 text-[9px] font-bold text-yellow-400 bg-yellow-400/15 px-1.5 py-0.5 rounded-full">SECRET</span>
+              )}
+              <div className={`p-2 rounded-xl w-fit ${
+                badge.unlocked
+                  ? badge.secret
+                    ? 'bg-yellow-400/20 text-yellow-400'
+                    : 'bg-primary/20 text-primary'
+                  : 'bg-white/8 text-white/40'
+              }`}>
                 <badge.icon className="w-5 h-5" />
               </div>
               <div>

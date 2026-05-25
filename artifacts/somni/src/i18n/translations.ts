@@ -124,6 +124,8 @@ export const translations = {
     sleepLeaderboard: "Sleep Leaderboard (7 days)",
     youLabel: "You",
     avgHours: "Avg Hours",
+    badgeMoonBooper: "Moon Booper",
+    badgeMoonBooperDesc: "Tap the moon 7 times — shhh, it's a secret 🤫",
   },
   ua: {
     appName: "Somni: Сон і Здоров'я",
@@ -250,6 +252,8 @@ export const translations = {
     sleepLeaderboard: "Рейтинг сну (7 днів)",
     youLabel: "Ви",
     avgHours: "Сер. годин",
+    badgeMoonBooper: "Таємний тицяльник",
+    badgeMoonBooperDesc: "Тицьни місяць 7 разів — тсс, це секрет 🤫",
   }
 };
 

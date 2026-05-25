@@ -1,0 +1,33 @@
+Act as an expert React frontend developer specializing in Tailwind CSS, Framer Motion, and Recharts.
+
+CRITICAL CONTEXT & FILE PATH:
+I have a working React+Vite app. The Supabase authentication and database connection are CURRENTLY WORKING PERFECTLY. DO NOT modify, remove, or break the existing Supabase auth logic.
+Your task is to completely rewrite and polish the UI in this exact file: `artifacts/somni/src/App.tsx` (or `.jsx`). Do not edit other `App.tsx` duplicates.
+
+THE PROJECT: "Somni" - a sleep & health tracker designed to win a school competition. It needs a "Wow-effect" design and must be accessible for all ages.
+
+IMPLEMENT THESE FEATURES:
+
+1. LAYOUT & NAVIGATION (NO 404 ERRORS):
+- Mobile-first, centered design (`max-w-md mx-auto w-full`, `bg-[#0d0b14]`) with a starry sky CSS background.
+- Glassmorphism for all cards (`bg-white/5 backdrop-blur-xl border border-white/10`).
+- Bottom Navigation: Use React state (`const [activeTab, setActiveTab] = useState('log')`) for 7 tabs: Log, Stats, Relax, Cycles, Nutrition, Shop, Badges. DO NOT use URL routing. Use `AnimatePresence` for smooth tab transitions.
+
+2. AGE-ADAPTIVE UI & READABILITY:
+- Use clear, readable fonts (`text-sm` to `text-base`).
+- Nutrition Tab: Dynamic UI. If user age < 18, show "Sweets before bed" slider/counter instead of "Alcohol".
+- Add small `(?)` helper buttons next to complex terms (like "4-7-8 Breathing") that trigger a simple explanation toast.
+
+3. MOONAGOTCHI EASTER EGG & GAMIFICATION:
+- Make the SVG Moon in the Log tab interactive. Add a state `moonTaps`.
+- Every tap makes the Moon bounce (`framer-motion`).
+- EASTER EGG: On exactly the 7th tap, the moon must do a wild 360-degree spin, turn slightly red, and show a funny toast: "Stop poking me, I'm trying to sleep! 😠" / "Годі в мене тицяти, я намагаюся спати! 😠".
+- Triggering this unlocks a secret badge in the "Badges" tab called "Moon Booper" / "Таємний тицяльник".
+
+4. CORE FIXES & DATA:
+- Stats Tab: Add a real `AreaChart` (`recharts`) showing a 7-day sleep trend.
+- Shop Tab: Spend "Moon-Coins". Trigger `canvas-confetti` upon successful purchase.
+- Fix "Save Entry": Cast `sleep_hours` to a Number before saving to Supabase to prevent type mismatches.
+- Include a bilingual dictionary object (English/Ukrainian) for all UI text.
+
+Please apply these changes directly to `artifacts/somni/src/App.tsx`.

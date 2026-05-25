@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface MoonagotchiProps {
   sleepHours: number;
@@ -17,18 +18,17 @@ const MOON_MESSAGES = [
   { title: '🪐 To the moon!', description: 'Your sleep streak is out of this world.' },
 ];
 
-// Keyframe sequences for the bounce — expressed as arrays for framer-motion animate prop
 const BOUNCE_Y = [0, -16, 0, -9, 0, -4, 0];
 const BOUNCE_ROTATE = [0, -5, 5, -3, 3, -1, 0];
+const EGG_ROTATE = [0, 60, 120, 180, 240, 300, 360];
 
 export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: MoonagotchiProps) {
-  const [tick, setTick] = useState(0); // increment to re-trigger animation
+  const { language } = useLanguage();
+  const [tapCount, setTapCount] = useState(0);
+  const [animKey, setAnimKey] = useState(0);
+  const [isEgg, setIsEgg] = useState(false);
 
-  const sizeClasses = {
-    sm: 'w-16 h-16',
-    md: 'w-32 h-32',
-    lg: 'w-48 h-48',
-  };
+  const sizeClasses = { sm: 'w-16 h-16', md: 'w-32 h-32', lg: 'w-48 h-48' };
 
   let expression = 'neutral';
   if (sleepHours < 4) expression = 'exhausted';
@@ -45,22 +45,59 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
   const hasStar = equippedAccessories.includes('Shooting Star');
 
   const handleTap = () => {
-    setTick(t => t + 1);
-    const msg = MOON_MESSAGES[Math.floor(Math.random() * MOON_MESSAGES.length)];
-    toast({ title: msg.title, description: msg.description, duration: 2500 });
+    const next = tapCount + 1;
+    setTapCount(next);
+    setAnimKey(k => k + 1);
+
+    if (next % 7 === 0) {
+      // 🥚 EASTER EGG — 7th tap
+      setIsEgg(true);
+      localStorage.setItem('somni_moon_booper', 'true');
+      toast({
+        title: language === 'ua' ? '😠 Годі мене тицяти!' : '😠 Stop poking me!',
+        description: language === 'ua' ? 'Я намагаюся спати!' : "I'm trying to sleep!",
+        duration: 3500,
+      });
+      setTimeout(() => setIsEgg(false), 1100);
+    } else {
+      setIsEgg(false);
+      const msg = MOON_MESSAGES[Math.floor(Math.random() * MOON_MESSAGES.length)];
+      toast({ title: msg.title, description: msg.description, duration: 2500 });
+    }
   };
 
   return (
     <motion.div
-      key={tick}
+      key={animKey}
       onClick={handleTap}
       className={`relative flex items-center justify-center ${sizeClasses[size]} cursor-pointer select-none`}
       whileTap={{ scale: 0.88 }}
-      animate={tick > 0 ? { y: BOUNCE_Y, rotate: BOUNCE_ROTATE } : {}}
-      transition={{ duration: 0.65, ease: 'easeInOut' }}
+      animate={
+        isEgg
+          ? { rotate: EGG_ROTATE, y: [0, -12, 0] }
+          : tapCount > 0
+          ? { y: BOUNCE_Y, rotate: BOUNCE_ROTATE }
+          : {}
+      }
+      transition={{ duration: isEgg ? 0.9 : 0.65, ease: 'easeInOut' }}
       data-testid="moonagotchi"
       style={{ touchAction: 'manipulation' }}
     >
+      {/* Red tint overlay for Easter egg */}
+      <AnimatePresence>
+        {isEgg && (
+          <motion.div
+            key="egg-overlay"
+            className="absolute inset-0 rounded-full pointer-events-none z-10"
+            style={{ background: 'radial-gradient(circle, rgba(255,60,60,0.45) 0%, rgba(220,0,0,0.2) 70%, transparent 100%)', mixBlendMode: 'overlay' }}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: [0, 1, 1, 0], scale: [0.7, 1.15, 1.1, 0.9] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
+          />
+        )}
+      </AnimatePresence>
+
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
         <defs>
           <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
@@ -71,39 +108,45 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
         </defs>
 
         {/* Moon Base */}
-        <circle cx="50" cy="50" r="45" fill="url(#moonGlow)" />
+        <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : 'url(#moonGlow)'} />
 
         {/* Craters */}
         <circle cx="30" cy="30" r="8" fill="#94a3b8" opacity="0.3" />
         <circle cx="70" cy="40" r="12" fill="#94a3b8" opacity="0.2" />
         <circle cx="45" cy="75" r="6" fill="#94a3b8" opacity="0.3" />
 
-        {/* Eyes */}
-        {expression === 'exhausted' && (
+        {/* Eyes — angry on Easter egg */}
+        {isEgg && (
+          <g stroke="#7f1d1d" strokeWidth="3" strokeLinecap="round" fill="none">
+            <path d="M 28 42 L 40 46" />
+            <path d="M 72 42 L 60 46" />
+          </g>
+        )}
+        {!isEgg && expression === 'exhausted' && (
           <g stroke="#334155" strokeWidth="2" strokeLinecap="round" fill="none">
             <path d="M 30 45 Q 35 48 40 45" />
             <path d="M 60 45 Q 65 48 70 45" />
           </g>
         )}
-        {expression === 'sad' && (
+        {!isEgg && expression === 'sad' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round">
             <line x1="30" y1="45" x2="40" y2="45" />
             <line x1="60" y1="45" x2="70" y2="45" />
           </g>
         )}
-        {expression === 'neutral' && (
+        {!isEgg && expression === 'neutral' && (
           <g fill="#334155">
             <circle cx="35" cy="45" r="4" />
             <circle cx="65" cy="45" r="4" />
           </g>
         )}
-        {expression === 'happy' && (
+        {!isEgg && expression === 'happy' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round" fill="none">
             <path d="M 30 45 Q 35 40 40 45" />
             <path d="M 60 45 Q 65 40 70 45" />
           </g>
         )}
-        {expression === 'blissful' && (
+        {!isEgg && expression === 'blissful' && (
           <g fill="#334155">
             <path d="M35 40 l3 8 l-6 0 z" transform="rotate(18 35 45)" />
             <path d="M65 40 l3 8 l-6 0 z" transform="rotate(-18 65 45)" />
@@ -111,11 +154,12 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
         )}
 
         {/* Mouth */}
-        {expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
-        {expression === 'sad' && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
-        {expression === 'neutral' && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round" />}
-        {expression === 'happy' && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
-        {expression === 'blissful' && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        {isEgg && <path d="M 40 65 Q 50 55 60 65" stroke="#7f1d1d" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        {!isEgg && expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
+        {!isEgg && expression === 'sad' && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
+        {!isEgg && expression === 'neutral' && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round" />}
+        {!isEgg && expression === 'happy' && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        {!isEgg && expression === 'blissful' && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
 
         {/* Accessories */}
         {hasHat && <path d="M 20 25 L 80 25 L 50 0 Z" fill="#6b21a8" />}
