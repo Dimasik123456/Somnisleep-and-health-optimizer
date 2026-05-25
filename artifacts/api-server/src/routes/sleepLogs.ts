@@ -33,7 +33,10 @@ router.get("/", requireAuth, async (req, res) => {
 router.post("/", requireAuth, async (req, res) => {
   const userId = (req as AuthRequest).userId;
   try {
-    const parsed = insertSleepLogSchema.safeParse({ ...req.body, user_id: userId });
+    // numeric columns in Drizzle-Zod expect strings; coerce number → string
+    const body = { ...req.body, user_id: userId };
+    if (typeof body.sleep_hours === "number") body.sleep_hours = String(body.sleep_hours);
+    const parsed = insertSleepLogSchema.safeParse(body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.message });
       return;

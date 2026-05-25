@@ -18,7 +18,7 @@ export function BottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass-panel border-t border-white/10 pb-safe z-50 bg-[#0d0b14]/80 backdrop-blur-xl">
-      <div className="flex justify-around items-center h-14">
+      <div className="flex justify-around items-center h-[72px]">
         {navItems.map(({ href, icon: Icon, label }) => {
           const isActive =
             location === href ||
@@ -27,19 +27,19 @@ export function BottomNav() {
             <Link
               key={href}
               href={href}
-              className="flex-1 flex flex-col items-center justify-center gap-0.5 py-1"
+              className="flex-1 flex flex-col items-center justify-center gap-1 py-2 h-full"
             >
               <div
-                className={`p-1.5 rounded-xl transition-all duration-200 ${
+                className={`p-2 rounded-xl transition-all duration-200 ${
                   isActive
                     ? 'bg-primary/25 text-primary scale-110'
                     : 'text-white/40 hover:text-white/70'
                 }`}
               >
-                <Icon size={17} />
+                <Icon size={22} />
               </div>
               <span
-                className={`text-[9px] leading-tight transition-colors ${
+                className={`text-[10px] leading-tight transition-colors ${
                   isActive ? 'text-primary font-semibold' : 'text-white/35'
                 }`}
               >
