@@ -5,7 +5,7 @@ import { z } from "zod/v4";
 // ── Profiles ────────────────────────────────────────────────────────────────
 
 export const profilesTable = pgTable("profiles", {
-  id:             text("id").primaryKey(),        // Supabase auth user UUID
+  id:             text("id").primaryKey(),
   username:       text("username"),
   xp:             integer("xp").notNull().default(0),
   level:          integer("level").notNull().default(1),
@@ -27,26 +27,45 @@ export type Profile = typeof profilesTable.$inferSelect;
 // ── Sleep Logs ───────────────────────────────────────────────────────────────
 
 export const sleepLogsTable = pgTable("sleep_logs", {
-  id:             uuid("id").primaryKey().defaultRandom(),
-  user_id:        text("user_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
-  date:           date("date").notNull(),
-  sleep_hours:    numeric("sleep_hours").notNull().default("7"),
-  bedtime:        text("bedtime"),
-  wakeups:        integer("wakeups").notNull().default(0),
-  quality:        integer("quality").notNull().default(5),
-  mood:           text("mood"),
-  stress:         integer("stress").notNull().default(3),
-  water_ml:       integer("water_ml").notNull().default(0),
-  coffees:        integer("coffees").notNull().default(0),
+  id:              uuid("id").primaryKey().defaultRandom(),
+  user_id:         text("user_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  date:            date("date").notNull(),
+  sleep_hours:     numeric("sleep_hours").notNull().default("7"),
+  bedtime:         text("bedtime"),
+  wakeups:         integer("wakeups").notNull().default(0),
+  quality:         integer("quality").notNull().default(5),
+  mood:            text("mood"),
+  stress:          integer("stress").notNull().default(3),
+  water_ml:        integer("water_ml").notNull().default(0),
+  coffees:         integer("coffees").notNull().default(0),
   screen_time_min: integer("screen_time_min").notNull().default(0),
-  notes:          text("notes"),
-  created_at:     timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  notes:           text("notes"),
+  created_at:      timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const insertSleepLogSchema = createInsertSchema(sleepLogsTable).omit({ id: true, created_at: true });
 export const selectSleepLogSchema = createSelectSchema(sleepLogsTable);
 export type InsertSleepLog = z.infer<typeof insertSleepLogSchema>;
 export type SleepLog = typeof sleepLogsTable.$inferSelect;
+
+// ── Nutrition Logs ────────────────────────────────────────────────────────────
+
+export const nutritionLogsTable = pgTable("nutrition_logs", {
+  id:                uuid("id").primaryKey().defaultRandom(),
+  user_id:           text("user_id").notNull().references(() => profilesTable.id, { onDelete: "cascade" }),
+  date:              date("date").notNull(),
+  water_ml:          integer("water_ml").notNull().default(0),
+  coffees:           integer("coffees").notNull().default(0),
+  sweets_before_bed: boolean("sweets_before_bed").notNull().default(false),
+  alcohol_before_bed:boolean("alcohol_before_bed").notNull().default(false),
+  notes:             text("notes"),
+  created_at:        timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertNutritionLogSchema = createInsertSchema(nutritionLogsTable).omit({ id: true, created_at: true });
+export const selectNutritionLogSchema = createSelectSchema(nutritionLogsTable);
+export type InsertNutritionLog = z.infer<typeof insertNutritionLogSchema>;
+export type NutritionLog = typeof nutritionLogsTable.$inferSelect;
 
 // ── Friends ──────────────────────────────────────────────────────────────────
 

@@ -3,6 +3,7 @@ import healthRouter from "./health";
 import profilesRouter from "./profiles.js";
 import sleepLogsRouter from "./sleepLogs.js";
 import friendsRouter from "./friends.js";
+import nutritionRouter from "./nutrition.js";
 
 const router: IRouter = Router();
 
@@ -10,5 +11,6 @@ router.use(healthRouter);
 router.use("/profiles", profilesRouter);
 router.use("/sleep-logs", sleepLogsRouter);
 router.use("/friends", friendsRouter);
+router.use("/nutrition-logs", nutritionRouter);
 
 export default router;

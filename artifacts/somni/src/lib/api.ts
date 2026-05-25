@@ -114,6 +114,38 @@ export async function createSleepLog(data: {
   });
 }
 
+// ── Nutrition Logs ────────────────────────────────────────────────────────────
+
+export interface NutritionLog {
+  id: string;
+  user_id: string;
+  date: string;
+  water_ml: number;
+  coffees: number;
+  sweets_before_bed: boolean;
+  alcohol_before_bed: boolean;
+  notes: string | null;
+  created_at: string;
+}
+
+export async function getNutritionLogs(): Promise<NutritionLog[]> {
+  return apiFetch<NutritionLog[]>('/nutrition-logs');
+}
+
+export async function createNutritionLog(data: {
+  date: string;
+  water_ml: number;
+  coffees: number;
+  sweets_before_bed: boolean;
+  alcohol_before_bed: boolean;
+  notes?: string;
+}): Promise<NutritionLog> {
+  return apiFetch<NutritionLog>('/nutrition-logs', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
 // ── Friends ──────────────────────────────────────────────────────────────────
 
 export interface FriendProfile {

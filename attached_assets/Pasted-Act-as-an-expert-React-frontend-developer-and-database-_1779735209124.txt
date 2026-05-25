@@ -1,0 +1,35 @@
+Act as an expert React frontend developer and database architect.
+
+CRITICAL CONTEXT & FILE PATH:
+I have a working React+Vite app. The Supabase authentication and database connection are CURRENTLY WORKING PERFECTLY. DO NOT modify, remove, or break the existing Supabase auth logic.
+Your task is to completely rewrite and expand the UI/logic in this exact file: `artifacts/somni/src/App.tsx` (or `.jsx`).
+
+IMPLEMENT THESE NEW ADVANCED FEATURES (STRICTLY IN THE SAME FILE):
+
+1. SECRET DEVELOPER PANEL (ADMIN CONTROLS BY EMAIL):
+- Inside the Profile tab, add a conditional check for the currently logged-in user's email.
+- If and ONLY IF the user's email is exactly "dimaqwerty456@gmail.com", render a secret "Developer Panel" (Панель розробника) section. For any other email, this panel must be completely invisible.
+- This panel must contain interactive management buttons:
+  * "Cheat Points/Coins": Instantly add +1000 Moon-Coins and +500 XP to the user's current state to test level-ups and shop purchases.
+  * "Remove Points & Levels": Deduct points, reset Moon-Coins to 0, or lower the user's level back to 1 to test empty states and reset progress.
+
+2. INTERACTIVE STRESS TEST MODULE:
+- Add a "Stress Test" (Тест на стрес) feature, beautifully integrated (e.g., inside the Relax tab or as a separate sub-section).
+- It should be a quick, interactive 3-5 question quiz with clickable option cards.
+- Based on the answers, dynamically calculate a stress score (Low, Medium, High), display tailored relaxation tips, and reward the user with 50 Moon-Coins for completing the test.
+
+3. INDEPENDENT NUTRITION LOGGING SYSTEM:
+- Completely refactor the Nutrition system. It must no longer be a sub-field of the Sleep Log.
+- Create a standalone "Nutrition Log" entry form inside the Nutrition tab. Users should be able to log their daily habits independently (e.g., Water intake in ml, Caffeine cups, and age-adaptive counters like Sweets or Alcohol before bed).
+- Clicking "Save Nutrition" should process this as a distinct entry, updating the user's daily progress.
+
+4. NUTRITION BADGES & ACHIEVEMENTS:
+- Expand the "Badges" tab with new unlockable rewards tied directly to the new nutrition system:
+  * "Hydration Hero" / "Водний баланс" (unlocked by tracking water intake).
+  * "Clean Slate" / "Здорове харчування" (unlocked by successfully logging a day without late-night sweets/alcohol).
+
+5. UI & LOCALIZATION INTEGRATION:
+- Apply the dark space theme with Glassmorphism styles to all new sections (Developer panel, Stress test quiz cards, Nutrition log).
+- Ensure all new text strings, questions, admin buttons, and new badges are fully localized in the bilingual dictionary object (English/Ukrainian).
+
+Please apply these changes directly to `artifacts/somni/src/App.tsx`.
