@@ -217,8 +217,7 @@ button:not(:disabled):active,
 
 .star {
   position: absolute;
-  background: white;
-  border-radius: 50%;
+  /* background & border-radius set per-star via inline style (theme-aware) */
   animation: twinkle var(--twinkle-duration) infinite ease-in-out;
   opacity: var(--star-opacity);
 }
