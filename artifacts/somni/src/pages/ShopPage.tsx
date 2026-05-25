@@ -134,20 +134,25 @@ export default function ShopPage() {
   const currentTheme             = (profile?.current_theme    ?? 'midnight').toLowerCase();
   const currentSkin: MoonSkin    = (profile?.current_skin as MoonSkin) ?? 'default';
   const ownedSkins:  string[]    = profile?.owned_skins       ?? ['default'];
+  const ownedThemes: string[]    = profile?.owned_themes      ?? ['midnight'];
 
   const slotsUsed = equipped.length;
 
   // ── Theme handlers ──────────────────────────────────────────────────────────
-  const handleTheme = async (themeId: string, price: number) => {
+  const handleBuyOrEquipTheme = async (themeId: string, price: number) => {
     if (!profile || currentTheme === themeId) return;
     setProcessing(themeId);
     try {
-      if (price > 0 && coins < price) throw new Error(t('notEnoughCoins'));
+      const isOwned = ownedThemes.includes(themeId) || price === 0;
       const update: Record<string, unknown> = { current_theme: themeId };
-      if (price > 0) update.moon_coins = coins - price;
+      if (!isOwned) {
+        if (coins < price) throw new Error(t('notEnoughCoins'));
+        update.moon_coins  = coins - price;
+        update.owned_themes = [...ownedThemes, themeId];
+      }
       await updateProfile(update);
       await refreshProfile();
-      if (price > 0) fireConfetti();
+      if (!isOwned) fireConfetti();
       toast({ title: t('themeApplied') });
     } catch (e: any) {
       toast({ title: t('error'), description: e.message, variant: 'destructive' });
@@ -270,10 +275,10 @@ export default function ShopPage() {
         <div className="grid grid-cols-2 gap-2.5">
           {THEMES.map(theme => {
             const isEquipped = currentTheme === theme.id;
-            const isOwned    = theme.price === 0 || isEquipped;
+            const isOwned    = ownedThemes.includes(theme.id) || theme.price === 0;
             const busy       = processing === theme.id;
             return (
-              <div key={theme.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_18px_rgba(139,92,246,0.25)]' : 'border-white/7'}`}>
+              <div key={theme.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_18px_rgba(139,92,246,0.25)]' : isOwned ? 'border-white/15' : 'border-white/7'}`}>
                 {/* Wallpaper thumbnail */}
                 <div
                   className="w-full h-14 rounded-xl mb-2.5 border border-white/10 overflow-hidden relative"
@@ -294,10 +299,12 @@ export default function ShopPage() {
                 >
                   {t(theme.styleKey as any)}
                 </span>
-                <span className="text-[10px] text-white/35 mb-3">{theme.price === 0 ? t('free') : `🪙 ${theme.price}`}</span>
+                <span className={`text-[10px] mb-3 ${isOwned && theme.price > 0 ? 'text-green-400' : 'text-white/35'}`}>
+                  {theme.price === 0 ? t('free') : isOwned ? (language === 'ua' ? '✓ Куплено' : '✓ Owned') : `🪙 ${theme.price}`}
+                </span>
 
-                <button disabled={isEquipped || busy || !profile} onClick={() => handleTheme(theme.id, theme.price)}
-                  className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
+                <button disabled={isEquipped || busy || !profile} onClick={() => handleBuyOrEquipTheme(theme.id, theme.price)}
+                  className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : isOwned ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-white' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
                   {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto"/> : isEquipped ? t('equipped') : isOwned ? t('equip') : t('buy')}
                 </button>
               </div>

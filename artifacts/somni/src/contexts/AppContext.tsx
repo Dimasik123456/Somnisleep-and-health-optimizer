@@ -16,6 +16,7 @@ export interface UserProfile {
   current_skin: string;
   owned_skins: string[];
   owned_accessories: string[];
+  owned_themes: string[];
 }
 
 interface AppContextType {

@@ -17,6 +17,7 @@ export const profilesTable = pgTable("profiles", {
   gender:         text("gender"),
   current_skin:   text("current_skin").notNull().default("default"),
   owned_skins:    text("owned_skins").array().notNull().default(["default"]),
+  owned_themes:   text("owned_themes").array().notNull().default(["midnight"]),
   created_at:     timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

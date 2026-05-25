@@ -47,6 +47,7 @@ export interface Profile {
   current_skin: string;
   owned_skins: string[];
   owned_accessories: string[];
+  owned_themes: string[];
   created_at: string;
 }
 
