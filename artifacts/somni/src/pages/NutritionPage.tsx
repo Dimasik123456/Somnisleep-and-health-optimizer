@@ -10,14 +10,14 @@ import { toast } from '@/hooks/use-toast';
 const NUTRITION_COIN_KEY = 'somni_nutrition_log_';
 
 const SLEEP_FOODS = [
-  { emoji: '🍌', en: 'Banana',        ua: 'Банан' },
-  { emoji: '🥛', en: 'Warm milk',     ua: 'Тепле молоко' },
-  { emoji: '🍒', en: 'Cherries',      ua: 'Вишня' },
-  { emoji: '🌼', en: 'Chamomile',     ua: 'Ромашковий чай' },
-  { emoji: '🌰', en: 'Almonds',       ua: 'Мигдаль' },
-  { emoji: '🍵', en: 'Herbal tea',    ua: 'Трав\'яний чай' },
-  { emoji: '🫐', en: 'Blueberries',   ua: 'Чорниця' },
-  { emoji: '🍠', en: 'Sweet potato',  ua: 'Батат' },
+  { emoji: '🍌', en: 'Banana',       ua: 'Банан',            tipEn: 'Rich in magnesium & potassium — relaxes muscles for better sleep.',       tipUa: 'Багато магнію та калію — розслаблює м\'язи перед сном.' },
+  { emoji: '🥛', en: 'Warm milk',    ua: 'Тепле молоко',     tipEn: 'Contains tryptophan & melatonin — classic sleep aid.',                      tipUa: 'Триптофан і мелатонін — класичний засіб для засинання.' },
+  { emoji: '🍒', en: 'Cherries',     ua: 'Вишня',            tipEn: 'One of the few natural sources of melatonin.',                              tipUa: 'Одне з небагатьох природних джерел мелатоніну.' },
+  { emoji: '🌼', en: 'Chamomile',    ua: 'Ромашка',          tipEn: 'Apigenin binds to brain receptors that promote calmness & sleepiness.',     tipUa: 'Апігенін діє на мозкові рецептори — заспокоює та сприяє сну.' },
+  { emoji: '🌰', en: 'Almonds',      ua: 'Мигдаль',          tipEn: 'High in magnesium — helps reduce stress hormones before bed.',              tipUa: 'Багато магнію — знижує рівень стресових гормонів перед сном.' },
+  { emoji: '🍵', en: 'Herbal tea',   ua: 'Трав\'яний чай',   tipEn: 'Caffeine-free warmth signals to your body it\'s time to wind down.',        tipUa: 'Тепло без кофеїну — сигнал тілу, що час відпочивати.' },
+  { emoji: '🫐', en: 'Blueberries',  ua: 'Чорниця',          tipEn: 'Antioxidants reduce stress & inflammation that can disrupt sleep.',         tipUa: 'Антиоксиданти знижують стрес та запалення, що заважають сну.' },
+  { emoji: '🍠', en: 'Sweet potato', ua: 'Батат',            tipEn: 'Complex carbs & potassium help relax muscles and stabilise blood sugar.',   tipUa: 'Складні вуглеводи та калій — розслаблюють м\'язи та стабілізують цукор.' },
 ];
 
 export default function NutritionPage() {
@@ -35,7 +35,26 @@ export default function NutritionPage() {
   const [sweetsBeforeBed, setSweetsBeforeBed] = useState(false);
   const [alcoholBeforeBed, setAlcoholBeforeBed] = useState(false);
   const [notes, setNotes] = useState('');
+  const [selectedFoods, setSelectedFoods] = useState<Set<number>>(new Set());
   const todayKey = NUTRITION_COIN_KEY + today;
+
+  const toggleFood = (i: number) => {
+    const food = SLEEP_FOODS[i];
+    setSelectedFoods(prev => {
+      const next = new Set(prev);
+      if (next.has(i)) {
+        next.delete(i);
+      } else {
+        next.add(i);
+        toast({
+          title: `${food.emoji} ${language === 'ua' ? food.ua : food.en}`,
+          description: language === 'ua' ? food.tipUa : food.tipEn,
+          duration: 4000,
+        });
+      }
+      return next;
+    });
+  };
 
   const fetchLogs = async () => {
     try {
@@ -174,16 +193,41 @@ export default function NutritionPage() {
 
           {/* Foods good for sleep */}
           <div className="bg-white/4 border border-white/8 rounded-2xl p-4">
-            <p className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">
-              {language === 'ua' ? '🌙 Їжа для кращого сну' : '🌙 Foods for better sleep'}
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                {language === 'ua' ? '🌙 Їжа для кращого сну' : '🌙 Foods for better sleep'}
+              </p>
+              {selectedFoods.size > 0 && (
+                <span className="text-[10px] text-green-400 font-semibold">
+                  {selectedFoods.size} {language === 'ua' ? 'обрано ✓' : 'selected ✓'}
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] text-white/25 mb-3 -mt-1">
+              {language === 'ua' ? 'Натисни, щоб відмітити — і дізнатись чому це корисно' : 'Tap to mark as eaten — and learn why it helps'}
             </p>
             <div className="grid grid-cols-4 gap-2">
-              {SLEEP_FOODS.map((food, i) => (
-                <div key={i} className="flex flex-col items-center gap-1 bg-white/3 border border-white/6 rounded-xl py-2.5 px-1">
-                  <span className="text-xl">{food.emoji}</span>
-                  <span className="text-[9px] text-white/40 text-center leading-tight">{language === 'ua' ? food.ua : food.en}</span>
-                </div>
-              ))}
+              {SLEEP_FOODS.map((food, i) => {
+                const isOn = selectedFoods.has(i);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => toggleFood(i)}
+                    className={`flex flex-col items-center gap-1 rounded-xl py-2.5 px-1 border transition-all active:scale-90 ${
+                      isOn
+                        ? 'bg-green-500/20 border-green-400/50 shadow-[0_0_10px_rgba(74,222,128,0.2)]'
+                        : 'bg-white/3 border-white/6 hover:bg-white/8 hover:border-white/15'
+                    }`}
+                  >
+                    <span className="text-xl">{food.emoji}</span>
+                    <span className={`text-[9px] text-center leading-tight transition-colors ${isOn ? 'text-green-300' : 'text-white/35'}`}>
+                      {language === 'ua' ? food.ua : food.en}
+                    </span>
+                    {isOn && <span className="text-[8px] text-green-400">✓</span>}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
