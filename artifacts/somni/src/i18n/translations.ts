@@ -170,6 +170,14 @@ export const translations = {
     styleMatrix: "Matrix",
     styleNebula: "Nebula",
     styleSolarFlare: "Solar Flare",
+    // AI Somni
+    aiSomni: "Ask AI Somni",
+    aiPlaceholder: "Ask me about your sleep, habits, or how to feel better...",
+    aiAsk: "Ask",
+    aiLoading: "Thinking...",
+    aiError: "Couldn't get a response. Please try again.",
+    aiEmpty: "Ask me anything about sleep, recovery, or your health habits!",
+    aiDisclaimer: "AI advice is for informational purposes only, not medical advice.",
   },
   ua: {
     appName: "Somni: Сон і Здоров'я",
@@ -342,6 +350,14 @@ export const translations = {
     styleMatrix: "Матриця",
     styleNebula: "Туманність",
     styleSolarFlare: "Сонячний спалах",
+    // AI Somni
+    aiSomni: "Запитати AI Somni",
+    aiPlaceholder: "Запитай мене про свій сон, звички або самопочуття...",
+    aiAsk: "Запитати",
+    aiLoading: "Думаю...",
+    aiError: "Не вдалося отримати відповідь. Спробуйте ще раз.",
+    aiEmpty: "Запитай мене про сон, відновлення або здорові звички!",
+    aiDisclaimer: "Поради AI лише для інформації, не є медичною консультацією.",
   }
 };
 

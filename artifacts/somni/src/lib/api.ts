@@ -17,7 +17,7 @@ async function getAuthHeaders(): Promise<HeadersInit> {
 
 const API = '/api';
 
-async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = await getAuthHeaders();
   const res = await fetch(`${API}${path}`, {
     ...init,

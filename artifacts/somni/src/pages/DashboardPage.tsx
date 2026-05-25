@@ -1,11 +1,11 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
-import { Loader2, Zap, Brain, Coffee, Smartphone, Award, TrendingUp } from 'lucide-react';
-import { getSleepLogs, parseSleepHours } from '@/lib/api';
+import { Loader2, Zap, Brain, Coffee, Smartphone, Award, TrendingUp, Sparkles, Send, AlertCircle } from 'lucide-react';
+import { getSleepLogs, parseSleepHours, apiFetch } from '@/lib/api';
 
 function calcGrade(avgHours: number, avgQuality: number): { letter: string; color: string; glow: string; desc: string } {
   const score = (Math.min(avgHours, 9) / 9) * 50 + (avgQuality / 10) * 50;
@@ -22,6 +22,13 @@ export default function DashboardPage() {
   const { t, language } = useLanguage();
   const [logs, setLogs] = useState<Awaited<ReturnType<typeof getSleepLogs>>>([]);
   const [loading, setLoading] = useState(true);
+
+  // AI chat state
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiResponse, setAiResponse] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const skin = (profile?.current_skin as MoonSkin) ?? 'default';
 
@@ -66,6 +73,49 @@ export default function DashboardPage() {
     return generated;
   }, [latestLog, avgSleep, streak, language]);
 
+  async function handleAskAI() {
+    if (!aiPrompt.trim() || aiLoading) return;
+    setAiLoading(true);
+    setAiError('');
+    setAiResponse('');
+    try {
+      const body: Record<string, unknown> = { prompt: aiPrompt.trim() };
+      if (logs.length) {
+        body.context = {
+          avgSleep,
+          avgQuality,
+          streak,
+          latestMood: latestLog?.mood,
+          latestStress: latestLog?.stress,
+        };
+      }
+      const data = await apiFetch<{ response: string }>('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      setAiResponse(data.response);
+      setAiPrompt('');
+      if (textareaRef.current) textareaRef.current.style.height = 'auto';
+    } catch (e: any) {
+      setAiError(t('aiError'));
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleAskAI();
+    }
+  }
+
+  function autoResize(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    setAiPrompt(e.target.value);
+    e.target.style.height = 'auto';
+    e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+  }
+
   if (loading) {
     return <div className="flex justify-center items-center pt-20"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>;
   }
@@ -85,7 +135,6 @@ export default function DashboardPage() {
 
       {/* Streak + Avg + Grade row */}
       <div className="grid grid-cols-3 gap-2.5">
-        {/* Streak */}
         <div className="bg-white/4 border border-white/8 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center">
           <span className="text-[10px] text-white/40 uppercase tracking-wide mb-1">{t('streak')}</span>
           <div className="flex items-center gap-1">
@@ -95,7 +144,6 @@ export default function DashboardPage() {
           <span className="text-[9px] text-white/25 mt-0.5">{t('days')}</span>
         </div>
 
-        {/* Avg sleep */}
         <div className="bg-white/4 border border-white/8 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center">
           <span className="text-[10px] text-white/40 uppercase tracking-wide mb-1">{t('avgSleep')}</span>
           <div className="flex items-end gap-0.5 leading-none">
@@ -105,7 +153,6 @@ export default function DashboardPage() {
           <span className="text-[9px] text-white/25 mt-0.5">{t('hours')}</span>
         </div>
 
-        {/* Sleep grade */}
         <div className={`bg-white/4 border border-white/8 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center ${logs.length ? grade.glow : ''}`}>
           <span className="text-[10px] text-white/40 uppercase tracking-wide mb-1">
             {language === 'ua' ? 'Оцінка' : 'Grade'}
@@ -188,6 +235,90 @@ export default function DashboardPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* ✨ Ask AI Somni */}
+      <div className="rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-900/20 via-purple-900/10 to-indigo-900/20 backdrop-blur-sm p-4 shadow-[0_0_30px_rgba(139,92,246,0.08)]">
+        {/* Header */}
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-xl bg-violet-500/20 flex items-center justify-center border border-violet-500/25">
+            <Sparkles className="w-3.5 h-3.5 text-violet-300" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-white/90">{t('aiSomni')}</h3>
+            <p className="text-[10px] text-white/35 leading-none mt-0.5">Gemini · Secure</p>
+          </div>
+        </div>
+
+        {/* Input area */}
+        <div className="relative">
+          <textarea
+            ref={textareaRef}
+            value={aiPrompt}
+            onChange={autoResize}
+            onKeyDown={handleKeyDown}
+            placeholder={t('aiPlaceholder')}
+            disabled={aiLoading}
+            maxLength={500}
+            rows={2}
+            className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-3 pr-12 text-sm text-white/90 placeholder:text-white/25 resize-none focus:outline-none focus:border-violet-500/40 focus:bg-white/7 transition-all duration-200 leading-relaxed disabled:opacity-50"
+            style={{ minHeight: '64px' }}
+          />
+          <button
+            onClick={handleAskAI}
+            disabled={!aiPrompt.trim() || aiLoading}
+            className="absolute right-2.5 bottom-2.5 w-8 h-8 rounded-lg bg-violet-600 hover:bg-violet-500 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 active:scale-95 shadow-[0_0_12px_rgba(139,92,246,0.4)]"
+            aria-label={t('aiAsk')}
+          >
+            {aiLoading
+              ? <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+              : <Send className="w-3.5 h-3.5 text-white" />
+            }
+          </button>
+        </div>
+
+        {/* Character counter */}
+        {aiPrompt.length > 350 && (
+          <p className="text-[10px] text-white/25 text-right mt-1">{aiPrompt.length}/500</p>
+        )}
+
+        {/* Loading shimmer */}
+        {aiLoading && (
+          <div className="mt-3 space-y-2 animate-pulse">
+            <div className="h-3 bg-white/8 rounded-full w-full" />
+            <div className="h-3 bg-white/8 rounded-full w-5/6" />
+            <div className="h-3 bg-white/8 rounded-full w-4/6" />
+          </div>
+        )}
+
+        {/* Error state */}
+        {aiError && !aiLoading && (
+          <div className="mt-3 flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-red-300/90">{aiError}</p>
+          </div>
+        )}
+
+        {/* AI Response */}
+        {aiResponse && !aiLoading && (
+          <div className="mt-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
+            <div className="bg-white/4 border border-violet-500/15 rounded-xl p-3.5">
+              <div className="flex items-center gap-1.5 mb-2">
+                <Sparkles className="w-3 h-3 text-violet-400" />
+                <span className="text-[10px] font-medium text-violet-300/80 uppercase tracking-wider">Somni AI</span>
+              </div>
+              <p className="text-sm text-white/80 leading-relaxed whitespace-pre-wrap">{aiResponse}</p>
+            </div>
+            <p className="text-[10px] text-white/20 mt-2 text-center leading-relaxed px-2">
+              {t('aiDisclaimer')}
+            </p>
+          </div>
+        )}
+
+        {/* Empty state hint (no response yet, not loading) */}
+        {!aiResponse && !aiLoading && !aiError && (
+          <p className="text-[11px] text-white/25 mt-2.5 leading-relaxed">{t('aiEmpty')}</p>
+        )}
       </div>
 
     </div>
