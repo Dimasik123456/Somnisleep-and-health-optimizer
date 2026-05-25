@@ -4,7 +4,7 @@ import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 const router: IRouter = Router();
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
 
 // POST /api/ai/chat
 router.post("/chat", requireAuth, async (req, res) => {

@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Minus, Plus, Moon, Clock, Droplets, Coffee, Monitor } from 'lucide-react';
-import { createSleepLog, updateProfile } from '@/lib/api';
+import { Minus, Plus, Moon, Clock, Droplets, Coffee, Monitor, Sparkles, Lock, Loader2, AlertCircle } from 'lucide-react';
+import { createSleepLog, updateProfile, apiFetch } from '@/lib/api';
 
 const MOODS = [
   { value: 'Amazing', emoji: '🤩', color: 'text-yellow-400', bg: 'bg-yellow-400/20 border-yellow-400/50' },
@@ -91,7 +91,39 @@ export default function LogPage() {
   const [notes, setNotes]         = useState('');
   const [saving, setSaving]       = useState(false);
 
+  // Pre-sleep AI analysis
+  const [aiAnalysis, setAiAnalysis]   = useState('');
+  const [aiAnalyzing, setAiAnalyzing] = useState(false);
+  const [aiAnalysisErr, setAiAnalysisErr] = useState('');
+
   const skin = (profile?.current_skin as MoonSkin) ?? 'default';
+  const userLevel = profile?.level ?? 1;
+  const hasPreSleepPerk = userLevel >= 5;
+
+  async function handlePreSleepAnalysis() {
+    if (aiAnalyzing) return;
+    setAiAnalyzing(true);
+    setAiAnalysisErr('');
+    setAiAnalysis('');
+    try {
+      const prompt =
+        `Based on my current stats for tonight, give me a brief pre-sleep bed readiness analysis and 2-3 actionable tips to improve my sleep tonight: ` +
+        `I plan to sleep ${sleepHours}h, going to bed at ${bedtime}. ` +
+        `Stress level: ${stress}/5. Coffees today: ${coffees}. ` +
+        `Screen time today: ${screenTime} min. Water intake: ${water} ml. ` +
+        `Mood: ${mood}. Wakeups expected context: quality target ${quality}/10.`;
+
+      const data = await apiFetch<{ response: string }>('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify({ prompt }),
+      });
+      setAiAnalysis(data.response);
+    } catch {
+      setAiAnalysisErr(t('aiError'));
+    } finally {
+      setAiAnalyzing(false);
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,6 +296,81 @@ export default function LogPage() {
             className="bg-white/3 border-white/10 text-white placeholder:text-white/20 resize-none rounded-xl text-sm"
             rows={2} placeholder="Optional notes..." />
         </div>
+
+        {/* ✨ Pre-Sleep Analysis (Level 5 perk) */}
+        {hasPreSleepPerk ? (
+          <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-900/20 via-violet-900/10 to-purple-900/20 backdrop-blur-sm p-4 shadow-[0_0_24px_rgba(99,102,241,0.08)]">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white/90">{t('preSleepAnalysis')}</h3>
+                  <p className="text-[10px] text-indigo-400/70 leading-none mt-0.5">Lv.5 · Gemini AI</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handlePreSleepAnalysis}
+                disabled={aiAnalyzing}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-all active:scale-95 shadow-[0_0_12px_rgba(99,102,241,0.35)]"
+              >
+                {aiAnalyzing
+                  ? <><Loader2 className="w-3 h-3 animate-spin" />{t('preSleepLoading')}</>
+                  : <><Sparkles className="w-3 h-3" />{t('preSleepAnalyzeBtn')}</>
+                }
+              </button>
+            </div>
+
+            {/* Loading shimmer */}
+            {aiAnalyzing && (
+              <div className="space-y-2 animate-pulse mt-1">
+                <div className="h-3 bg-white/8 rounded-full w-full" />
+                <div className="h-3 bg-white/8 rounded-full w-5/6" />
+                <div className="h-3 bg-white/8 rounded-full w-4/6" />
+              </div>
+            )}
+
+            {/* Error */}
+            {aiAnalysisErr && !aiAnalyzing && (
+              <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-xl p-3 mt-1">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-red-300/90">{aiAnalysisErr}</p>
+              </div>
+            )}
+
+            {/* Analysis result */}
+            {aiAnalysis && !aiAnalyzing && (
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-400 mt-1">
+                <div className="bg-white/4 border border-indigo-500/15 rounded-xl p-3.5">
+                  <p className="text-sm text-white/80 leading-relaxed whitespace-pre-wrap">{aiAnalysis}</p>
+                </div>
+                <p className="text-[10px] text-white/20 mt-2 text-center">{t('aiDisclaimer')}</p>
+              </div>
+            )}
+
+            {/* Empty hint */}
+            {!aiAnalysis && !aiAnalyzing && !aiAnalysisErr && (
+              <p className="text-[11px] text-white/30 leading-relaxed">{t('preSleepHint')}</p>
+            )}
+          </div>
+        ) : (
+          /* Locked state for level < 5 */
+          <div className="rounded-2xl border border-white/8 bg-white/3 p-4 flex items-center gap-3 opacity-60">
+            <div className="w-9 h-9 rounded-xl bg-white/6 border border-white/10 flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4 text-white/40" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-white/50">{t('preSleepAnalysis')}</p>
+              <p className="text-[11px] text-white/30 mt-0.5">{t('preSleepLevel')}</p>
+            </div>
+            <div className="ml-auto text-right">
+              <span className="text-xs font-bold text-white/25">Lv.{userLevel}</span>
+              <span className="text-[10px] text-white/20 block">/ 5</span>
+            </div>
+          </div>
+        )}
 
         {/* Submit */}
         <Button type="submit" disabled={saving}

@@ -178,6 +178,12 @@ export const translations = {
     aiError: "Couldn't get a response. Please try again.",
     aiEmpty: "Ask me anything about sleep, recovery, or your health habits!",
     aiDisclaimer: "AI advice is for informational purposes only, not medical advice.",
+    // Pre-sleep analysis (level 5 perk)
+    preSleepAnalysis: "Pre-Sleep Analysis",
+    preSleepAnalyzeBtn: "Analyze Tonight",
+    preSleepHint: "Level 5 perk — get an AI readiness check before you log your sleep.",
+    preSleepLoading: "Analyzing your night...",
+    preSleepLevel: "Unlock at Level 5",
   },
   ua: {
     appName: "Somni: Сон і Здоров'я",
@@ -358,6 +364,12 @@ export const translations = {
     aiError: "Не вдалося отримати відповідь. Спробуйте ще раз.",
     aiEmpty: "Запитай мене про сон, відновлення або здорові звички!",
     aiDisclaimer: "Поради AI лише для інформації, не є медичною консультацією.",
+    // Pre-sleep analysis (level 5 perk)
+    preSleepAnalysis: "Аналіз перед сном",
+    preSleepAnalyzeBtn: "Аналізувати ніч",
+    preSleepHint: "Привілей рівня 5 — отримай аналіз готовності до сну від AI.",
+    preSleepLoading: "Аналізую твою ніч...",
+    preSleepLevel: "Відкривається на рівні 5",
   }
 };
 
