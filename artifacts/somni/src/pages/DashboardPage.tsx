@@ -97,7 +97,7 @@ export default function DashboardPage() {
       setAiPrompt('');
       if (textareaRef.current) textareaRef.current.style.height = 'auto';
     } catch (e: any) {
-      setAiError(t('aiError'));
+      setAiError(e?.status === 429 ? t('aiQuotaError') : t('aiError'));
     } finally {
       setAiLoading(false);
     }

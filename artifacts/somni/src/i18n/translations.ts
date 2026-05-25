@@ -182,6 +182,7 @@ export const translations = {
     aiError: "Couldn't get a response. Please try again.",
     aiEmpty: "Ask me anything about sleep, recovery, or your health habits!",
     aiDisclaimer: "AI advice is for informational purposes only, not medical advice.",
+    aiQuotaError: "AI quota reached for now. Please try again in a few minutes.",
     // Pre-sleep analysis (level 5 perk)
     preSleepAnalysis: "Pre-Sleep Analysis",
     preSleepAnalyzeBtn: "Analyze Tonight",
@@ -372,6 +373,7 @@ export const translations = {
     aiError: "Не вдалося отримати відповідь. Спробуйте ще раз.",
     aiEmpty: "Запитай мене про сон, відновлення або здорові звички!",
     aiDisclaimer: "Поради AI лише для інформації, не є медичною консультацією.",
+    aiQuotaError: "Ліміт AI тимчасово вичерпано. Спробуйте за кілька хвилин.",
     // Pre-sleep analysis (level 5 perk)
     preSleepAnalysis: "Аналіз перед сном",
     preSleepAnalyzeBtn: "Аналізувати ніч",

@@ -3,14 +3,46 @@ import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
 
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+
+// Models tried in order — each has a separate free-tier quota bucket.
+const MODELS = [
+  "gemini-2.0-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-1.5-pro",
+];
+
+type GeminiResponse = {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string }> };
+    finishReason?: string;
+  }>;
+};
+
+async function callGemini(
+  apiKey: string,
+  model: string,
+  body: object,
+): Promise<{ ok: true; text: string } | { ok: false; status: number; raw: string }> {
+  const res = await fetch(`${BASE}/${model}:generateContent?key=${apiKey}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const raw = await res.text().catch(() => "");
+    return { ok: false, status: res.status, raw };
+  }
+  const data = (await res.json()) as GeminiResponse;
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  return { ok: true, text };
+}
 
 // POST /api/ai/chat
 router.post("/chat", requireAuth, async (req, res) => {
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) {
-    res.status(503).json({ error: "AI service is not configured" });
+    res.status(503).json({ error: "AI service is not configured", code: "no_key" });
     return;
   }
 
@@ -29,7 +61,6 @@ router.post("/chat", requireAuth, async (req, res) => {
     res.status(400).json({ error: "prompt is required" });
     return;
   }
-
   if (prompt.trim().length > 500) {
     res.status(400).json({ error: "prompt must be 500 characters or fewer" });
     return;
@@ -65,48 +96,58 @@ ${contextLines.length > 0 ? `User's current sleep data:\n${contextLines.join("\n
 
 User question: ${prompt.trim()}`;
 
-  try {
-    const geminiRes = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: systemPrompt }] }],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 400,
-        },
-        safetySettings: [
-          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
-          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
-        ],
-      }),
+  const geminiBody = {
+    contents: [{ parts: [{ text: systemPrompt }] }],
+    generationConfig: { temperature: 0.7, maxOutputTokens: 400 },
+    safetySettings: [
+      { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+      { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+    ],
+  };
+
+  let lastStatus = 0;
+
+  for (const model of MODELS) {
+    try {
+      const result = await callGemini(apiKey, model, geminiBody);
+
+      if (result.ok) {
+        if (!result.text) {
+          req.log.warn({ model, userId }, "Gemini returned empty text");
+          continue;
+        }
+        req.log.info({ model, userId }, "Gemini success");
+        res.json({ response: result.text });
+        return;
+      }
+
+      lastStatus = result.status;
+      req.log.warn(
+        { model, status: result.status, body: result.raw.slice(0, 300), userId },
+        "Gemini model failed, trying next",
+      );
+
+      // 404 = model not available for this key — skip
+      // 429 = quota exhausted for this model — skip to next
+      // 400 = bad request (won't improve with another model) — stop
+      if (result.status === 400) break;
+
+    } catch (e: any) {
+      req.log.error({ model, err: e, userId }, "Gemini fetch threw");
+    }
+  }
+
+  // All models exhausted — surface a meaningful error code
+  if (lastStatus === 429) {
+    res.status(429).json({
+      error: "All AI models have reached their quota limit. Try again later.",
+      code: "quota_exceeded",
     });
-
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text().catch(() => "");
-      req.log.error({ status: geminiRes.status, body: errText, userId }, "Gemini API error");
-      res.status(502).json({ error: "AI service returned an error" });
-      return;
-    }
-
-    const data = (await geminiRes.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-        finishReason?: string;
-      }>;
-    };
-
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      req.log.warn({ data, userId }, "Gemini returned no text candidate");
-      res.status(502).json({ error: "AI returned an empty response" });
-      return;
-    }
-
-    res.json({ response: text });
-  } catch (e: any) {
-    req.log.error({ err: e, userId }, "Failed to call Gemini API");
-    res.status(500).json({ error: "Failed to reach AI service" });
+  } else {
+    res.status(502).json({
+      error: "AI service is unavailable. Please try again.",
+      code: "unavailable",
+    });
   }
 });
 

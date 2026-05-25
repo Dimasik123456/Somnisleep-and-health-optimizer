@@ -118,8 +118,8 @@ export default function LogPage() {
         body: JSON.stringify({ prompt }),
       });
       setAiAnalysis(data.response);
-    } catch {
-      setAiAnalysisErr(t('aiError'));
+    } catch (e: any) {
+      setAiAnalysisErr(e?.status === 429 ? t('aiQuotaError') : t('aiError'));
     } finally {
       setAiAnalyzing(false);
     }
