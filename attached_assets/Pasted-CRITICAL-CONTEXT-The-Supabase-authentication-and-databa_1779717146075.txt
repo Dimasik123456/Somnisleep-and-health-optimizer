@@ -1,0 +1,28 @@
+CRITICAL CONTEXT:
+The Supabase authentication and database connection are currently WORKING perfectly. DO NOT modify, break, or remove the existing Supabase auth logic.
+
+YOUR MISSION:
+Completely fix and upgrade the UI in `App.jsx` (or `App.tsx`). The app must be designed for ALL AGES (from 8-year-old kids to 80-year-old grandparents). It needs to balance gamification for kids with extreme clarity and readability for the elderly.
+
+IMPLEMENT THE FOLLOWING FIXES AND FEATURES STRICTLY IN ONE FILE:
+
+1. LAYOUT & NAVIGATION FIX (Fix 404 errors):
+- Fix the skewed layout. Ensure it's a mobile-first, centered design (`max-w-md mx-auto w-full`).
+- Fix the bottom navigation. DO NOT use complex URL routing that causes 404 errors. Use a simple React state (e.g., `const [activeTab, setActiveTab] = useState('log')`) to switch between the 7 tabs: Log, Stats, Relax, Cycles, Nutrition, Shop, Badges.
+- Use Framer Motion (`AnimatePresence`) for smooth tab transitions.
+
+2. AGE-ADAPTIVE UI & ACCESSIBILITY (All Ages Target):
+- Increase base font sizes (use `text-sm` and `text-base` instead of `text-[10px]` or `text-xs`) and ensure high contrast for older users.
+- In the "Nutrition" tab, make it dynamic: If `profile.age < 18`, replace the "Alcohol" slider/tracker with "Sweets before bed".
+- Add small "(?)" helper buttons next to complex terms (like "4-7-8 Breathing" or "Sleep Cycles"). When clicked, they should show a simple `toast` explaining the concept in plain words.
+
+3. RESTORE MISSING FEATURES & FIX BUTTONS:
+- Stats Tab: Remove the text placeholder and implement a real `AreaChart` from `recharts` to show the 7-day sleep trend.
+- Log Tab: Fix the "Save Entry" button. Ensure it successfully saves data to Supabase (cast `sleep_hours` to a Number before sending to prevent type mismatch errors).
+- Restore the full UI for the "Cycles" and "Nutrition" tabs which are currently broken or missing.
+
+4. GAMIFICATION (For younger users):
+- Moonagotchi: Make the Moon SVG interactive. When the user taps the moon, make it bounce (`framer-motion`) and show a cute toast message (e.g., "Time to sleep!" or "I love stars!").
+- Shop: Add a visual confetti effect (`canvas-confetti`) or success toast when a user successfully buys an accessory.
+
+Write the complete, polished UI code. Use Glassmorphism (`bg-white/5 backdrop-blur-xl`). If the code is too long, stop and wait for me to say "Continue".

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Button } from '@/components/ui/button';
-import { Play, Square, CloudRain, TreePine, Flame, Waves, CloudLightning, Coffee } from 'lucide-react';
+import { Play, Square, CloudRain, TreePine, Flame, Waves, CloudLightning, Coffee, HelpCircle } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 type Phase = 'inhale' | 'hold' | 'exhale';
 
@@ -14,14 +15,27 @@ const SOUND_DEFS = [
   { id: 'cafe' as const, icon: Coffee, key: 'cafe', freq: 800 },
 ];
 
+function HelpButton({ title, body }: { title: string; body: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Help: ${title}`}
+      onClick={() => toast({ title, description: body, duration: 5000 })}
+      className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-primary/30 border border-white/15 text-white/50 hover:text-primary transition-all active:scale-90 shrink-0"
+    >
+      <HelpCircle className="w-3.5 h-3.5" />
+    </button>
+  );
+}
+
 export default function RelaxPage() {
   const { t } = useLanguage();
-  
+
   // Breathing state
   const [breathing, setBreathing] = useState(false);
   const [phase, setPhase] = useState<Phase>('inhale');
   const [timeLeft, setTimeLeft] = useState(4);
-  
+
   // Audio state
   const [activeSounds, setActiveSounds] = useState<Record<string, boolean>>({});
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -53,16 +67,14 @@ export default function RelaxPage() {
     setBreathing(!breathing);
   };
 
-  // Very rudimentary procedural audio for ambient sounds
   const toggleSound = (soundId: string, freq: number) => {
     if (!audioCtxRef.current) {
       audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
 
     const isActive = activeSounds[soundId];
-    
+
     if (isActive) {
-      // Stop
       if (oscillatorsRef.current[soundId]) {
         oscillatorsRef.current[soundId].stop();
         oscillatorsRef.current[soundId].disconnect();
@@ -70,35 +82,30 @@ export default function RelaxPage() {
       }
       setActiveSounds(prev => ({ ...prev, [soundId]: false }));
     } else {
-      // Play
       const osc = audioCtxRef.current.createOscillator();
       const gain = audioCtxRef.current.createGain();
-      
-      // Makeshift relaxing tones (sine waves with LFO modulation could be better, but keeping it simple)
+
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, audioCtxRef.current.currentTime);
-      
-      // Gentle pulsing volume
       gain.gain.setValueAtTime(0.01, audioCtxRef.current.currentTime);
       gain.gain.linearRampToValueAtTime(0.1, audioCtxRef.current.currentTime + 2);
-      
+
       osc.connect(gain);
       gain.connect(audioCtxRef.current.destination);
       osc.start();
-      
+
       oscillatorsRef.current[soundId] = osc;
       gainsRef.current[soundId] = gain;
-      
+
       setActiveSounds(prev => ({ ...prev, [soundId]: true }));
     }
   };
 
   useEffect(() => {
     return () => {
-      // Cleanup audio on unmount
-      Object.values(oscillatorsRef.current).forEach(osc => osc.stop());
+      Object.values(oscillatorsRef.current).forEach(osc => { try { osc.stop(); } catch {} });
       if (audioCtxRef.current?.state === 'running') {
-        audioCtxRef.current.close();
+        audioCtxRef.current.close().catch(() => {});
       }
     };
   }, []);
@@ -117,29 +124,36 @@ export default function RelaxPage() {
 
   return (
     <div className="pb-24 px-4 pt-6 space-y-8 animate-in fade-in duration-500" data-testid="page-relax">
-      
+
+      {/* Breathing section */}
       <section className="glass-panel p-6 rounded-3xl flex flex-col items-center">
-        <h2 className="text-xl font-bold mb-8 text-white">{t('breathing')}</h2>
-        
+        <div className="flex items-center gap-2 mb-8">
+          <h2 className="text-xl font-bold text-white">{t('breathing')}</h2>
+          <HelpButton
+            title="What is 4-7-8 Breathing?"
+            body="Breathe in for 4 seconds → hold for 7 seconds → breathe out slowly for 8 seconds. This calms your nervous system and helps you fall asleep faster. Great for kids and adults alike!"
+          />
+        </div>
+
         <div className="relative w-48 h-48 flex items-center justify-center mb-8">
-          <div 
+          <div
             className={`absolute inset-0 rounded-full border-2 border-white/20 transition-all duration-[4000ms] ease-in-out ${breathing ? getPhaseColor() : 'shadow-[0_0_20px_rgba(255,255,255,0.1)]'} ${breathing && phase === 'inhale' ? 'scale-150 opacity-50' : ''} ${breathing && phase === 'hold' ? 'scale-150 opacity-80' : ''} ${breathing && phase === 'exhale' ? 'scale-100 opacity-50 duration-[8000ms]' : ''}`}
           />
           <div className="relative z-10 flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm w-32 h-32 rounded-full border border-white/10">
             {breathing ? (
               <>
-                <span className="text-lg font-medium text-white">{getPhaseText()}</span>
+                <span className="text-base font-medium text-white">{getPhaseText()}</span>
                 <span className="text-4xl font-bold text-white mt-1">{timeLeft}</span>
               </>
             ) : (
-              <span className="text-white/60 text-sm">4-7-8</span>
+              <span className="text-white/60 text-sm text-center leading-tight px-2">4-7-8<br/>Breathing</span>
             )}
           </div>
         </div>
 
-        <Button 
+        <Button
           onClick={toggleBreathing}
-          className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl h-12"
+          className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl h-12 text-base"
         >
           {breathing ? (
             <><Square className="w-5 h-5 mr-2" /> {t('stop')}</>
@@ -149,8 +163,15 @@ export default function RelaxPage() {
         </Button>
       </section>
 
+      {/* Ambient sounds */}
       <section>
-        <h2 className="text-xl font-bold mb-4 text-white pl-2">{t('ambientSounds')}</h2>
+        <div className="flex items-center gap-2 mb-4 pl-2">
+          <h2 className="text-xl font-bold text-white">{t('ambientSounds')}</h2>
+          <HelpButton
+            title="Ambient Sounds"
+            body="Soft background sounds help your brain relax and block out noise. Pick one or mix a few! Great before bedtime or during a nap."
+          />
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {SOUND_DEFS.map(sound => {
             const isActive = activeSounds[sound.id];

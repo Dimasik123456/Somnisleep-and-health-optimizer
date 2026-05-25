@@ -5,6 +5,7 @@ import { Moonagotchi } from '@/components/Moonagotchi';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { updateProfile } from '@/lib/api';
+import confetti from 'canvas-confetti';
 
 const THEMES = [
   { id: 'Midnight', price: 0, gradient: 'from-indigo-950 to-slate-900' },
@@ -21,6 +22,17 @@ const ACCESSORIES = [
   { id: 'Halo',         price: 100, emoji: '😇' },
   { id: 'Shooting Star',price: 90,  emoji: '⭐' },
 ];
+
+function fireConfetti() {
+  confetti({
+    particleCount: 90,
+    spread: 75,
+    origin: { y: 0.55 },
+    colors: ['#8b5cf6', '#a78bfa', '#c4b5fd', '#fbbf24', '#34d399', '#f9a8d4'],
+    startVelocity: 28,
+    scalar: 0.95,
+  });
+}
 
 export default function ShopPage() {
   const { profile, refreshProfile } = useApp();
@@ -41,14 +53,14 @@ export default function ShopPage() {
     setProcessing(themeId);
     try {
       const isOwned = price === 0;
-      if (!isOwned && coins < price) {
-        throw new Error(t('notEnoughCoins'));
-      }
+      if (!isOwned && coins < price) throw new Error(t('notEnoughCoins'));
       const update: Record<string, unknown> = { current_theme: themeId };
       if (!isOwned) update.moon_coins = coins - price;
 
       await updateProfile(update);
       await refreshProfile();
+
+      if (!isOwned) fireConfetti();
       toast({ title: t('success'), description: `${themeId} theme applied!` });
     } catch (error: any) {
       toast({ title: t('error'), description: error.message, variant: 'destructive' });
@@ -72,14 +84,15 @@ export default function ShopPage() {
         if (coins < price) throw new Error(t('notEnoughCoins'));
         newAccessories = [...accessories, accId];
         await updateProfile({ moon_coins: coins - price, accessories: newAccessories });
-        toast({ title: t('success'), description: `${accId} purchased & equipped!` });
+        await refreshProfile();
+        fireConfetti();
+        toast({ title: '🎉 ' + t('success'), description: `${accId} purchased & equipped!` });
       } else {
         newAccessories = accessories.filter(a => a !== accId);
         await updateProfile({ accessories: newAccessories });
+        await refreshProfile();
         toast({ title: t('success'), description: `${accId} removed.` });
       }
-
-      await refreshProfile();
     } catch (error: any) {
       toast({ title: t('error'), description: error.message, variant: 'destructive' });
     } finally {
@@ -97,10 +110,10 @@ export default function ShopPage() {
           equippedAccessories={accessories}
           size="md"
         />
-        <div className="mt-3 bg-white/8 border border-white/10 px-5 py-2 rounded-2xl flex items-center gap-2">
+        <div className="mt-6 bg-white/8 border border-white/10 px-5 py-2 rounded-2xl flex items-center gap-2">
           <span className="text-yellow-400 text-lg">🪙</span>
           <span className="text-white font-bold text-lg">{coins}</span>
-          <span className="text-white/40 text-xs">{t('moonCoins')}</span>
+          <span className="text-white/40 text-sm">{t('moonCoins')}</span>
         </div>
       </div>
 
@@ -122,13 +135,13 @@ export default function ShopPage() {
               >
                 <div className={`w-full h-14 rounded-xl mb-2.5 bg-gradient-to-br ${theme.gradient} border border-white/10`} />
                 <span className="text-white text-sm font-semibold">{theme.id}</span>
-                <span className="text-[10px] text-white/40 mb-3">
+                <span className="text-xs text-white/40 mb-3">
                   {theme.price === 0 ? t('free') : `🪙 ${theme.price}`}
                 </span>
                 <button
                   disabled={isEquipped || busy || !profile}
                   onClick={() => handleBuyOrEquipTheme(theme.id, theme.price)}
-                  className={`w-full py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
                     isEquipped
                       ? 'bg-white/10 text-white/60'
                       : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'
@@ -161,12 +174,12 @@ export default function ShopPage() {
                   {acc.emoji}
                 </div>
                 <span className="text-white text-sm font-semibold">{acc.id}</span>
-                <span className="text-[10px] text-white/40 mb-3">🪙 {acc.price}</span>
+                <span className="text-xs text-white/40 mb-3">🪙 {acc.price}</span>
 
                 <button
                   disabled={busy || !profile}
                   onClick={() => handleToggleAccessory(acc.id, acc.price)}
-                  className={`w-full py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
                     isOwned
                       ? 'bg-white/10 hover:bg-white/15 border border-white/15 text-white/70'
                       : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'
