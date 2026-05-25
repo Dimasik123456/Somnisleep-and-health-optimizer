@@ -11,6 +11,10 @@ export interface UserProfile {
   moon_coins: number;
   current_theme: string;
   accessories: string[];
+  date_of_birth: string | null;
+  gender: string | null;
+  current_skin: string;
+  owned_skins: string[];
 }
 
 interface AppContextType {
@@ -69,16 +73,27 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       try {
         data = await getProfile();
       } catch (raw: unknown) {
-        // Normalize non-Error exceptions from Supabase or network layer
         const e = raw instanceof Error ? raw : new Error(String(raw));
         if ((e as any).status === 404) {
-          const username = user.email?.split('@')[0] ?? null;
-          data = await createProfile({ username: username ?? undefined });
+          // Read pending registration extras stored by AuthPage on signup
+          let pendingReg: { username?: string; date_of_birth?: string | null; gender?: string | null } = {};
+          try {
+            const stored = localStorage.getItem('somni_pending_reg');
+            if (stored) pendingReg = JSON.parse(stored);
+          } catch { /* ignore */ }
+
+          const fallbackUsername = pendingReg.username ?? (user.email?.split('@')[0] ? `@${user.email!.split('@')[0]}` : null);
+          data = await createProfile({
+            username: fallbackUsername ?? undefined,
+            date_of_birth: pendingReg.date_of_birth ?? undefined,
+            gender: pendingReg.gender ?? undefined,
+          });
+          localStorage.removeItem('somni_pending_reg');
         } else {
           throw e;
         }
       }
-      setProfile(data);
+      setProfile(data as UserProfile);
       applyTheme(data.current_theme);
     } catch (raw: unknown) {
       const e = raw instanceof Error ? raw : new Error(String(raw));
@@ -89,8 +104,6 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    // Explicit .catch so the Promise returned by refreshProfile never becomes an
-    // unhandled rejection if something unforeseen slips through the inner try/catch.
     refreshProfile().catch((err: unknown) => {
       console.error('refreshProfile unhandled:', err instanceof Error ? err.message : String(err));
     });

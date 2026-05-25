@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Link } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
@@ -18,18 +18,19 @@ import ShopPage from "@/pages/ShopPage";
 import BadgesPage from "@/pages/BadgesPage";
 import CyclesPage from "@/pages/CyclesPage";
 import NutritionPage from "@/pages/NutritionPage";
-import NotFound from "@/pages/not-found";
 import FriendsPage from "@/pages/FriendsPage";
+import ProfilePage from "@/pages/ProfilePage";
+import NotFound from "@/pages/not-found";
 import { SetupBanner } from "@/components/SetupBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { LogOut } from "lucide-react";
+import { LogOut, ChevronRight } from "lucide-react";
 
 const queryClient = new QueryClient();
 
 function Header() {
   const { signOut } = useAuth();
   const { profile } = useApp();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/8 px-4 py-2.5 flex justify-between items-center bg-[#0d0b14]/85 backdrop-blur-xl">
@@ -41,10 +42,18 @@ function Header() {
         >
           {language === 'en' ? '🇺🇦 UA' : '🇬🇧 EN'}
         </button>
-        <div className="flex flex-col leading-tight">
-          <span className="text-sm font-bold text-white">{profile?.username || 'Somni'}</span>
-          <span className="text-[10px] text-primary/80">{profile?.current_theme || 'Midnight'}</span>
-        </div>
+        {/* Tappable profile area → /profile */}
+        <Link href="/profile">
+          <div className="flex flex-col leading-tight group cursor-pointer">
+            <div className="flex items-center gap-1">
+              <span className="text-sm font-bold text-white group-hover:text-primary transition-colors">
+                {profile?.username || 'Somni'}
+              </span>
+              <ChevronRight className="w-3 h-3 text-white/30 group-hover:text-primary/60 transition-colors" />
+            </div>
+            <span className="text-[10px] text-primary/80">{profile?.current_theme || 'Midnight'}</span>
+          </div>
+        </Link>
       </div>
       <div className="flex items-center gap-2">
         <div className="bg-white/8 px-3 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/10">
@@ -95,6 +104,7 @@ function AnimatedRoutes() {
           <Route path="/shop" component={ShopPage} />
           <Route path="/badges" component={BadgesPage} />
           <Route path="/friends" component={FriendsPage} />
+          <Route path="/profile" component={ProfilePage} />
           <Route component={NotFound} />
         </Switch>
       </motion.div>

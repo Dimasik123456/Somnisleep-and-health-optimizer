@@ -1,0 +1,37 @@
+Act as an expert React frontend developer and database architect. 
+
+CRITICAL CONTEXT & FILE PATH:
+I have a working React+Vite app. The Supabase authentication and database connection are CURRENTLY WORKING PERFECTLY. DO NOT modify, remove, or break the existing Supabase auth logic.
+Your task is to completely rewrite and expand the UI/logic in this exact file: `artifacts/somni/src/App.tsx` (or `.jsx`).
+
+THE PROJECT: "Somni" - an age-adaptive sleep tracker.
+
+UPGRADE THE APPLICATION WITH THESE NEW FEATURES (STRICTLY IN THE SAME FILE):
+
+1. ENHANCED REGISTRATION FLOW:
+- Add 3 new fields to the SignUp/Registration form:
+  * Username: Must automatically ensure or prefix it with "@" (e.g., @user123). Validate that it's not empty.
+  * Date of Birth (Calendar picker input).
+  * Gender (Dropdown or selectable buttons: Male, Female, Other).
+- Ensure these values are passed correctly during the registration process (either saved to a local state or prepared to sync with Supabase profile metadata).
+
+2. USER PROFILE TAB (THE EDUTAINMENT CENTER):
+- Create a dedicated "Profile" view/tab (or combine it nicely within the navigation).
+- If the user skipped adding their Date of Birth, Gender, or Username during registration, allow them to set or edit these fields here in a beautiful "Edit Profile" form.
+- CRITICAL AVATAR RULE: Users CANNOT upload their own custom avatar pictures. Instead, their profile picture IS their active Moonagotchi!
+- The profile header must display the user's @username, their age (calculated dynamically from the Date of Birth), and their Moonagotchi wearing its equipped skin.
+
+3. EXPANDED SHOP SYSTEM & MOONAGOTCHI SKINS:
+- Add a state for `equippedSkin` (default is "default") and `ownedSkins` (array, default is ["default"]).
+- In the "Shop" tab, add purchaseable items for the Moonagotchi:
+  * Different faces (e.g., Sleepy, Cosmic, Cool Glasses).
+  * Different custom body skins (e.g., "Cheese Skin" / "Сирний скін", "Galaxy Skin", "Neon Glow").
+- Users spend "Moon-Coins" to buy these. When bought, add the skin to `ownedSkins`.
+- Allow users to click "Equip" on any owned skin or face directly from the Shop or Profile.
+- The interactive SVG Moon in the Log tab AND the avatar in the Profile tab must instantly re-render to reflect the currently equipped skin/face (e.g., if "Cheese Skin" is equipped, change the SVG color/texture to yellow/cheesy).
+
+4. UI INTEGRATION:
+- Apply the same stunning dark space background and Glassmorphism styles to these new components.
+- Make sure all newly added text strings are included in our bilingual dictionary object (English/Ukrainian).
+
+Please apply these changes directly to `artifacts/somni/src/App.tsx`.

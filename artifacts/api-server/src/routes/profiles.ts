@@ -41,7 +41,6 @@ router.post("/", requireAuth, async (req, res) => {
       .onConflictDoNothing()
       .returning();
 
-    // If conflict (already exists), return existing
     if (!rows.length) {
       const existing = await db
         .select()
@@ -67,6 +66,10 @@ router.put("/me", requireAuth, async (req, res) => {
     "moon_coins",
     "current_theme",
     "accessories",
+    "date_of_birth",
+    "gender",
+    "current_skin",
+    "owned_skins",
   ] as const;
 
   const updates: Record<string, unknown> = {};

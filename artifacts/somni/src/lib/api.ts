@@ -42,6 +42,10 @@ export interface Profile {
   moon_coins: number;
   current_theme: string;
   accessories: string[];
+  date_of_birth: string | null;
+  gender: string | null;
+  current_skin: string;
+  owned_skins: string[];
   created_at: string;
 }
 

@@ -3,10 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 
+export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon';
+
 interface MoonagotchiProps {
   sleepHours: number;
   equippedAccessories: string[];
   size?: 'sm' | 'md' | 'lg';
+  skin?: MoonSkin;
 }
 
 const MOON_MESSAGES = [
@@ -22,7 +25,40 @@ const BOUNCE_Y = [0, -16, 0, -9, 0, -4, 0];
 const BOUNCE_ROTATE = [0, -5, 5, -3, 3, -1, 0];
 const EGG_ROTATE = [0, 60, 120, 180, 240, 300, 360];
 
-export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: MoonagotchiProps) {
+// Skin definitions
+const SKIN_STYLES: Record<MoonSkin, {
+  bodyFill: string;
+  craterFill: string;
+  glow: string;
+  shadowColor: string;
+}> = {
+  default: {
+    bodyFill: 'url(#moonGlow)',
+    craterFill: '#94a3b8',
+    glow: '',
+    shadowColor: 'rgba(255,255,255,0.3)',
+  },
+  cheese: {
+    bodyFill: 'url(#cheeseGlow)',
+    craterFill: '#b45309',
+    glow: '',
+    shadowColor: 'rgba(251,191,36,0.5)',
+  },
+  galaxy: {
+    bodyFill: 'url(#galaxyGlow)',
+    craterFill: '#818cf8',
+    glow: '',
+    shadowColor: 'rgba(99,102,241,0.6)',
+  },
+  neon: {
+    bodyFill: 'url(#neonGlow)',
+    craterFill: '#0e7490',
+    glow: '',
+    shadowColor: 'rgba(34,211,238,0.6)',
+  },
+};
+
+export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin = 'default' }: MoonagotchiProps) {
   const { language } = useLanguage();
   const [tapCount, setTapCount] = useState(0);
   const [animKey, setAnimKey] = useState(0);
@@ -44,13 +80,14 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
   const hasHalo = equippedAccessories.includes('Halo');
   const hasStar = equippedAccessories.includes('Shooting Star');
 
+  const s = SKIN_STYLES[skin] ?? SKIN_STYLES.default;
+
   const handleTap = () => {
     const next = tapCount + 1;
     setTapCount(next);
     setAnimKey(k => k + 1);
 
     if (next % 7 === 0) {
-      // 🥚 EASTER EGG — 7th tap
       setIsEgg(true);
       localStorage.setItem('somni_moon_booper', 'true');
       toast({
@@ -81,7 +118,10 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
       }
       transition={{ duration: isEgg ? 0.9 : 0.65, ease: 'easeInOut' }}
       data-testid="moonagotchi"
-      style={{ touchAction: 'manipulation' }}
+      style={{
+        touchAction: 'manipulation',
+        filter: `drop-shadow(0 0 15px ${s.shadowColor})`,
+      }}
     >
       {/* Red tint overlay for Easter egg */}
       <AnimatePresence>
@@ -98,24 +138,64 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md' }: Mo
         )}
       </AnimatePresence>
 
-      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+      <svg viewBox="0 0 100 100" className="w-full h-full">
         <defs>
-          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          {/* Default: pearl white */}
+          <radialGradient id="moonGlow" cx="35%" cy="35%" r="65%">
             <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-            <stop offset="70%" stopColor="#e2e8f0" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.8" />
+            <stop offset="70%" stopColor="#e2e8f0" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.9" />
+          </radialGradient>
+
+          {/* Cheese: golden yellow */}
+          <radialGradient id="cheeseGlow" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#fde68a" stopOpacity="1" />
+            <stop offset="55%" stopColor="#f59e0b" stopOpacity="1" />
+            <stop offset="100%" stopColor="#d97706" stopOpacity="1" />
+          </radialGradient>
+
+          {/* Galaxy: deep purple with shimmer */}
+          <radialGradient id="galaxyGlow" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#818cf8" stopOpacity="1" />
+            <stop offset="45%" stopColor="#4f46e5" stopOpacity="1" />
+            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="1" />
+          </radialGradient>
+
+          {/* Neon: cyan/mint */}
+          <radialGradient id="neonGlow" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#a5f3fc" stopOpacity="1" />
+            <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
+            <stop offset="100%" stopColor="#0e7490" stopOpacity="1" />
           </radialGradient>
         </defs>
 
-        {/* Moon Base */}
-        <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : 'url(#moonGlow)'} />
+        {/* Moon base */}
+        <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : s.bodyFill} />
+
+        {/* Galaxy star speckles */}
+        {skin === 'galaxy' && !isEgg && (
+          <g fill="white" opacity="0.7">
+            <circle cx="35" cy="25" r="1.2" />
+            <circle cx="62" cy="30" r="0.8" />
+            <circle cx="72" cy="55" r="1" />
+            <circle cx="28" cy="58" r="0.9" />
+            <circle cx="55" cy="70" r="1.1" />
+            <circle cx="40" cy="72" r="0.7" />
+            <circle cx="68" cy="68" r="0.8" />
+          </g>
+        )}
+
+        {/* Neon ring effect */}
+        {skin === 'neon' && !isEgg && (
+          <circle cx="50" cy="50" r="43" fill="none" stroke="#67e8f9" strokeWidth="1.5" opacity="0.5" />
+        )}
 
         {/* Craters */}
-        <circle cx="30" cy="30" r="8" fill="#94a3b8" opacity="0.3" />
-        <circle cx="70" cy="40" r="12" fill="#94a3b8" opacity="0.2" />
-        <circle cx="45" cy="75" r="6" fill="#94a3b8" opacity="0.3" />
+        <circle cx="30" cy="30" r="8" fill={s.craterFill} opacity="0.3" />
+        <circle cx="70" cy="40" r="12" fill={s.craterFill} opacity="0.2" />
+        <circle cx="45" cy="75" r="6" fill={s.craterFill} opacity="0.3" />
 
-        {/* Eyes — angry on Easter egg */}
+        {/* Face */}
         {isEgg && (
           <g stroke="#7f1d1d" strokeWidth="3" strokeLinecap="round" fill="none">
             <path d="M 28 42 L 40 46" />
