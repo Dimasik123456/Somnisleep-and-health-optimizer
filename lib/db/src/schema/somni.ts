@@ -12,6 +12,7 @@ export const profilesTable = pgTable("profiles", {
   moon_coins:     integer("moon_coins").notNull().default(0),
   current_theme:  text("current_theme").notNull().default("Midnight"),
   accessories:    text("accessories").array().notNull().default([]),
+  owned_accessories: text("owned_accessories").array().notNull().default([]),
   date_of_birth:  text("date_of_birth"),
   gender:         text("gender"),
   current_skin:   text("current_skin").notNull().default("default"),

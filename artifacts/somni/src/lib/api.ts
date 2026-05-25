@@ -46,6 +46,7 @@ export interface Profile {
   gender: string | null;
   current_skin: string;
   owned_skins: string[];
+  owned_accessories: string[];
   created_at: string;
 }
 

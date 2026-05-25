@@ -21,64 +21,40 @@ const MOON_MESSAGES = [
   { title: '🪐 To the moon!', description: 'Your sleep streak is out of this world.' },
 ];
 
-const BOUNCE_Y = [0, -16, 0, -9, 0, -4, 0];
+const BOUNCE_Y      = [0, -16, 0, -9, 0, -4, 0];
 const BOUNCE_ROTATE = [0, -5, 5, -3, 3, -1, 0];
-const EGG_ROTATE = [0, 60, 120, 180, 240, 300, 360];
+const EGG_ROTATE    = [0, 60, 120, 180, 240, 300, 360];
 
-// Skin definitions
 const SKIN_STYLES: Record<MoonSkin, {
-  bodyFill: string;
-  craterFill: string;
-  glow: string;
-  shadowColor: string;
+  bodyFill: string; craterFill: string; shadowColor: string;
 }> = {
-  default: {
-    bodyFill: 'url(#moonGlow)',
-    craterFill: '#94a3b8',
-    glow: '',
-    shadowColor: 'rgba(255,255,255,0.3)',
-  },
-  cheese: {
-    bodyFill: 'url(#cheeseGlow)',
-    craterFill: '#b45309',
-    glow: '',
-    shadowColor: 'rgba(251,191,36,0.5)',
-  },
-  galaxy: {
-    bodyFill: 'url(#galaxyGlow)',
-    craterFill: '#818cf8',
-    glow: '',
-    shadowColor: 'rgba(99,102,241,0.6)',
-  },
-  neon: {
-    bodyFill: 'url(#neonGlow)',
-    craterFill: '#0e7490',
-    glow: '',
-    shadowColor: 'rgba(34,211,238,0.6)',
-  },
+  default: { bodyFill: 'url(#moonGlow)',   craterFill: '#94a3b8', shadowColor: 'rgba(255,255,255,0.25)' },
+  cheese:  { bodyFill: 'url(#cheeseGlow)', craterFill: '#b45309', shadowColor: 'rgba(251,191,36,0.45)'  },
+  galaxy:  { bodyFill: 'url(#galaxyGlow)', craterFill: '#818cf8', shadowColor: 'rgba(99,102,241,0.55)'  },
+  neon:    { bodyFill: 'url(#neonGlow)',   craterFill: '#0e7490', shadowColor: 'rgba(34,211,238,0.55)'  },
 };
 
 export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin = 'default' }: MoonagotchiProps) {
   const { language } = useLanguage();
-  const [tapCount, setTapCount] = useState(0);
-  const [animKey, setAnimKey] = useState(0);
-  const [isEgg, setIsEgg] = useState(false);
+  const [tapCount, setTapCount]   = useState(0);
+  const [animKey, setAnimKey]     = useState(0);
+  const [isEgg, setIsEgg]         = useState(false);
 
   const sizeClasses = { sm: 'w-16 h-16', md: 'w-32 h-32', lg: 'w-48 h-48' };
 
   let expression = 'neutral';
-  if (sleepHours < 4) expression = 'exhausted';
-  else if (sleepHours < 6) expression = 'sad';
-  else if (sleepHours < 7) expression = 'neutral';
+  if (sleepHours < 4)       expression = 'exhausted';
+  else if (sleepHours < 6)  expression = 'sad';
+  else if (sleepHours < 7)  expression = 'neutral';
   else if (sleepHours <= 8.5) expression = 'happy';
-  else expression = 'blissful';
+  else                      expression = 'blissful';
 
-  const hasHat = equippedAccessories.includes('Wizard Hat');
+  const hasHat     = equippedAccessories.includes('Wizard Hat');
   const hasGlasses = equippedAccessories.includes('Sunglasses');
-  const hasCrown = equippedAccessories.includes('Crown');
-  const hasBowTie = equippedAccessories.includes('Bow Tie');
-  const hasHalo = equippedAccessories.includes('Halo');
-  const hasStar = equippedAccessories.includes('Shooting Star');
+  const hasCrown   = equippedAccessories.includes('Crown');
+  const hasBowTie  = equippedAccessories.includes('Bow Tie');
+  const hasHalo    = equippedAccessories.includes('Halo');
+  const hasStar    = equippedAccessories.includes('Shooting Star');
 
   const s = SKIN_STYLES[skin] ?? SKIN_STYLES.default;
 
@@ -118,10 +94,7 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
       }
       transition={{ duration: isEgg ? 0.9 : 0.65, ease: 'easeInOut' }}
       data-testid="moonagotchi"
-      style={{
-        touchAction: 'manipulation',
-        filter: `drop-shadow(0 0 15px ${s.shadowColor})`,
-      }}
+      style={{ touchAction: 'manipulation', filter: `drop-shadow(0 0 14px ${s.shadowColor})` }}
     >
       {/* Red tint overlay for Easter egg */}
       <AnimatePresence>
@@ -138,126 +111,259 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
         )}
       </AnimatePresence>
 
-      <svg viewBox="0 0 100 100" className="w-full h-full">
+      <svg viewBox="0 0 100 100" className="w-full h-full" style={{ overflow: 'visible' }}>
         <defs>
-          {/* Default: pearl white */}
+          {/* Moon skins */}
           <radialGradient id="moonGlow" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-            <stop offset="70%" stopColor="#e2e8f0" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.9" />
+            <stop offset="0%"   stopColor="#fff"     stopOpacity="1"   />
+            <stop offset="70%"  stopColor="#e2e8f0"  stopOpacity="0.95"/>
+            <stop offset="100%" stopColor="#cbd5e1"  stopOpacity="0.9" />
           </radialGradient>
-
-          {/* Cheese: golden yellow */}
           <radialGradient id="cheeseGlow" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#fde68a" stopOpacity="1" />
-            <stop offset="55%" stopColor="#f59e0b" stopOpacity="1" />
-            <stop offset="100%" stopColor="#d97706" stopOpacity="1" />
+            <stop offset="0%"   stopColor="#fde68a" stopOpacity="1"/>
+            <stop offset="55%"  stopColor="#f59e0b" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#d97706" stopOpacity="1"/>
           </radialGradient>
-
-          {/* Galaxy: deep purple with shimmer */}
           <radialGradient id="galaxyGlow" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#818cf8" stopOpacity="1" />
-            <stop offset="45%" stopColor="#4f46e5" stopOpacity="1" />
-            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="1" />
+            <stop offset="0%"   stopColor="#818cf8" stopOpacity="1"/>
+            <stop offset="45%"  stopColor="#4f46e5" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#1e1b4b" stopOpacity="1"/>
+          </radialGradient>
+          <radialGradient id="neonGlow" cx="35%" cy="35%" r="65%">
+            <stop offset="0%"   stopColor="#a5f3fc" stopOpacity="1"/>
+            <stop offset="50%"  stopColor="#22d3ee" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#0e7490" stopOpacity="1"/>
           </radialGradient>
 
-          {/* Neon: cyan/mint */}
-          <radialGradient id="neonGlow" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#a5f3fc" stopOpacity="1" />
-            <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
-            <stop offset="100%" stopColor="#0e7490" stopOpacity="1" />
-          </radialGradient>
+          {/* Wizard Hat */}
+          <linearGradient id="hatBodyGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%"   stopColor="#7c3aed"/>
+            <stop offset="100%" stopColor="#2e1065"/>
+          </linearGradient>
+          <linearGradient id="hatBrimGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#6d28d9"/>
+            <stop offset="100%" stopColor="#3b0764"/>
+          </linearGradient>
+
+          {/* Crown */}
+          <linearGradient id="crownGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+            <stop offset="0%"   stopColor="#fef08a"/>
+            <stop offset="60%"  stopColor="#f59e0b"/>
+            <stop offset="100%" stopColor="#b45309"/>
+          </linearGradient>
+          <linearGradient id="crownBaseGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#fbbf24"/>
+            <stop offset="100%" stopColor="#92400e"/>
+          </linearGradient>
+
+          {/* Bow Tie */}
+          <linearGradient id="bowtieGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"   stopColor="#be185d"/>
+            <stop offset="100%" stopColor="#7c3aed"/>
+          </linearGradient>
+
+          {/* Halo */}
+          <linearGradient id="haloGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+            <stop offset="0%"   stopColor="#fef08a"/>
+            <stop offset="50%"  stopColor="#fbbf24"/>
+            <stop offset="100%" stopColor="#fef08a"/>
+          </linearGradient>
+
+          {/* Shooting Star trail */}
+          <linearGradient id="starTrailGrad" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#fde68a" stopOpacity="0.9"/>
+            <stop offset="100%" stopColor="#fde68a" stopOpacity="0"/>
+          </linearGradient>
         </defs>
 
-        {/* Moon base */}
+        {/* ── Moon body ───────────────────────────────── */}
         <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : s.bodyFill} />
 
         {/* Galaxy star speckles */}
         {skin === 'galaxy' && !isEgg && (
           <g fill="white" opacity="0.7">
-            <circle cx="35" cy="25" r="1.2" />
-            <circle cx="62" cy="30" r="0.8" />
-            <circle cx="72" cy="55" r="1" />
-            <circle cx="28" cy="58" r="0.9" />
-            <circle cx="55" cy="70" r="1.1" />
-            <circle cx="40" cy="72" r="0.7" />
-            <circle cx="68" cy="68" r="0.8" />
+            <circle cx="35" cy="25" r="1.2"/><circle cx="62" cy="30" r="0.8"/>
+            <circle cx="72" cy="55" r="1"/><circle cx="28" cy="58" r="0.9"/>
+            <circle cx="55" cy="70" r="1.1"/><circle cx="40" cy="72" r="0.7"/>
+            <circle cx="68" cy="68" r="0.8"/>
           </g>
         )}
-
-        {/* Neon ring effect */}
         {skin === 'neon' && !isEgg && (
-          <circle cx="50" cy="50" r="43" fill="none" stroke="#67e8f9" strokeWidth="1.5" opacity="0.5" />
+          <circle cx="50" cy="50" r="43" fill="none" stroke="#67e8f9" strokeWidth="1.5" opacity="0.5"/>
         )}
 
         {/* Craters */}
-        <circle cx="30" cy="30" r="8" fill={s.craterFill} opacity="0.3" />
-        <circle cx="70" cy="40" r="12" fill={s.craterFill} opacity="0.2" />
-        <circle cx="45" cy="75" r="6" fill={s.craterFill} opacity="0.3" />
+        <circle cx="30" cy="30" r="8"  fill={s.craterFill} opacity="0.28"/>
+        <circle cx="70" cy="40" r="12" fill={s.craterFill} opacity="0.18"/>
+        <circle cx="45" cy="75" r="6"  fill={s.craterFill} opacity="0.28"/>
 
-        {/* Face */}
+        {/* ── Face ────────────────────────────────────── */}
         {isEgg && (
           <g stroke="#7f1d1d" strokeWidth="3" strokeLinecap="round" fill="none">
-            <path d="M 28 42 L 40 46" />
-            <path d="M 72 42 L 60 46" />
+            <path d="M 28 42 L 40 46"/><path d="M 72 42 L 60 46"/>
           </g>
         )}
         {!isEgg && expression === 'exhausted' && (
           <g stroke="#334155" strokeWidth="2" strokeLinecap="round" fill="none">
-            <path d="M 30 45 Q 35 48 40 45" />
-            <path d="M 60 45 Q 65 48 70 45" />
+            <path d="M 30 45 Q 35 48 40 45"/><path d="M 60 45 Q 65 48 70 45"/>
           </g>
         )}
         {!isEgg && expression === 'sad' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round">
-            <line x1="30" y1="45" x2="40" y2="45" />
-            <line x1="60" y1="45" x2="70" y2="45" />
+            <line x1="30" y1="45" x2="40" y2="45"/><line x1="60" y1="45" x2="70" y2="45"/>
           </g>
         )}
         {!isEgg && expression === 'neutral' && (
           <g fill="#334155">
-            <circle cx="35" cy="45" r="4" />
-            <circle cx="65" cy="45" r="4" />
+            <circle cx="35" cy="45" r="4"/><circle cx="65" cy="45" r="4"/>
           </g>
         )}
         {!isEgg && expression === 'happy' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round" fill="none">
-            <path d="M 30 45 Q 35 40 40 45" />
-            <path d="M 60 45 Q 65 40 70 45" />
+            <path d="M 30 45 Q 35 40 40 45"/><path d="M 60 45 Q 65 40 70 45"/>
           </g>
         )}
         {!isEgg && expression === 'blissful' && (
           <g fill="#334155">
-            <path d="M35 40 l3 8 l-6 0 z" transform="rotate(18 35 45)" />
-            <path d="M65 40 l3 8 l-6 0 z" transform="rotate(-18 65 45)" />
+            <path d="M35 40 l3 8 l-6 0 z" transform="rotate(18 35 45)"/>
+            <path d="M65 40 l3 8 l-6 0 z" transform="rotate(-18 65 45)"/>
           </g>
         )}
 
         {/* Mouth */}
-        {isEgg && <path d="M 40 65 Q 50 55 60 65" stroke="#7f1d1d" strokeWidth="3" fill="none" strokeLinecap="round" />}
-        {!isEgg && expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
-        {!isEgg && expression === 'sad' && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" />}
-        {!isEgg && expression === 'neutral' && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round" />}
-        {!isEgg && expression === 'happy' && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
-        {!isEgg && expression === 'blissful' && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        {isEgg          && <path d="M 40 65 Q 50 55 60 65" stroke="#7f1d1d" strokeWidth="3" fill="none" strokeLinecap="round"/>}
+        {!isEgg && expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
+        {!isEgg && expression === 'sad'       && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
+        {!isEgg && expression === 'neutral'   && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round"/>}
+        {!isEgg && expression === 'happy'     && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
+        {!isEgg && expression === 'blissful'  && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
 
-        {/* Accessories */}
-        {hasHat && <path d="M 20 25 L 80 25 L 50 0 Z" fill="#6b21a8" />}
-        {hasCrown && <path d="M 30 20 L 40 10 L 50 20 L 60 10 L 70 20 L 65 30 L 35 30 Z" fill="#fbbf24" />}
-        {hasGlasses && (
+        {/* ── Accessories ─────────────────────────────── */}
+
+        {/* HALO — rendered first so hat can sit on top */}
+        {hasHalo && !isEgg && (
           <g>
-            <rect x="25" y="40" width="20" height="10" rx="2" fill="#1e293b" />
-            <rect x="55" y="40" width="20" height="10" rx="2" fill="#1e293b" />
-            <line x1="45" y1="45" x2="55" y2="45" stroke="#1e293b" strokeWidth="2" />
+            <ellipse cx="50" cy="9" rx="25" ry="7"   fill="none" stroke="#fbbf24"        strokeWidth="6"   opacity="0.15"/>
+            <ellipse cx="50" cy="9" rx="24" ry="6.5" fill="none" stroke="#fde68a"        strokeWidth="3"   opacity="0.3"/>
+            <ellipse cx="50" cy="9" rx="23" ry="6"   fill="none" stroke="url(#haloGrad)" strokeWidth="2.5"/>
+            <ellipse cx="50" cy="9" rx="21" ry="5"   fill="none" stroke="white"          strokeWidth="0.7" opacity="0.4"/>
+            <circle cx="27" cy="9"  r="1.2" fill="#fef08a" opacity="0.9"/>
+            <circle cx="73" cy="9"  r="1.2" fill="#fef08a" opacity="0.9"/>
+            <circle cx="35" cy="4"  r="0.9" fill="#fde68a" opacity="0.75"/>
+            <circle cx="65" cy="4"  r="0.9" fill="#fde68a" opacity="0.75"/>
+            <circle cx="50" cy="3"  r="0.8" fill="#fef08a" opacity="0.6"/>
           </g>
         )}
-        {hasBowTie && <path d="M 40 75 L 60 75 L 50 85 Z" fill="#ef4444" />}
-        {hasHalo && <ellipse cx="50" cy="15" rx="25" ry="8" fill="none" stroke="#fef08a" strokeWidth="3" />}
-      </svg>
 
-      {hasStar && (
-        <div className="absolute top-0 right-0 w-4 h-4 bg-yellow-300 rounded-full animate-pulse shadow-[0_0_10px_#fde047]" />
-      )}
+        {/* WIZARD HAT */}
+        {hasHat && !isEgg && (
+          <g>
+            {/* Drop shadow */}
+            <ellipse cx="51" cy="19" rx="29" ry="5" fill="#1e0a4a" opacity="0.35"/>
+            {/* Brim */}
+            <ellipse cx="50" cy="17" rx="29" ry="5" fill="url(#hatBrimGrad)"/>
+            {/* Hat body */}
+            <path d="M 22 17 Q 34 7 50 0 Q 66 7 78 17 Z" fill="url(#hatBodyGrad)"/>
+            {/* Hat band */}
+            <path d="M 28 17 Q 50 14 72 17 L 70 13 Q 50 11 30 13 Z" fill="#7c3aed" opacity="0.55"/>
+            {/* Stars on hat */}
+            <circle cx="38" cy="11" r="1.4" fill="#fde68a" opacity="0.95"/>
+            <circle cx="62" cy="13" r="1.0" fill="#fde68a" opacity="0.85"/>
+            <circle cx="50" cy="6"  r="1.2" fill="#c4b5fd" opacity="0.9"/>
+            <circle cx="55" cy="9"  r="0.7" fill="#fde68a" opacity="0.7"/>
+            {/* Small sparkle on tip */}
+            <line x1="50" y1="-1" x2="50" y2="1" stroke="#c4b5fd" strokeWidth="1" opacity="0.8"/>
+            <line x1="48.5" y1="0" x2="51.5" y2="0" stroke="#c4b5fd" strokeWidth="1" opacity="0.8"/>
+          </g>
+        )}
+
+        {/* CROWN */}
+        {hasCrown && !isEgg && (
+          <g>
+            {/* Crown shadow */}
+            <path d="M 31 24 L 37 11 L 44 21 L 50 7 L 56 21 L 63 11 L 69 24 Z" fill="#451a03" opacity="0.3" transform="translate(1,2)"/>
+            {/* Crown body */}
+            <path d="M 30 24 L 36 10 L 43 20 L 50 6 L 57 20 L 64 10 L 70 24 Z" fill="url(#crownGrad)"/>
+            {/* Crown highlight */}
+            <path d="M 30 24 L 36 10 L 40 17 L 50 6 L 60 17 L 64 10 L 70 24 L 68 24 L 63 12 L 56 22 L 50 8 L 44 22 L 37 12 L 32 24 Z" fill="white" opacity="0.12"/>
+            {/* Crown base band */}
+            <rect x="29" y="22.5" width="42" height="6" rx="2" fill="url(#crownBaseGrad)"/>
+            <rect x="29" y="22.5" width="42" height="3" rx="2" fill="white" opacity="0.08"/>
+            {/* Gems at peaks */}
+            <circle cx="36" cy="10.5" r="2.2" fill="#f43f5e"/>
+            <circle cx="50" cy="6.5"  r="2.5" fill="#a78bfa"/>
+            <circle cx="64" cy="10.5" r="2.2" fill="#38bdf8"/>
+            <circle cx="43" cy="20.5" r="1.5" fill="#34d399"/>
+            <circle cx="57" cy="20.5" r="1.5" fill="#fb923c"/>
+            {/* Gem shine dots */}
+            <circle cx="35.2" cy="9.8"  r="0.7" fill="white" opacity="0.6"/>
+            <circle cx="49.2" cy="5.8"  r="0.8" fill="white" opacity="0.6"/>
+            <circle cx="63.2" cy="9.8"  r="0.7" fill="white" opacity="0.6"/>
+          </g>
+        )}
+
+        {/* SUNGLASSES */}
+        {hasGlasses && !isEgg && (
+          <g>
+            {/* Left lens */}
+            <ellipse cx="34" cy="45" rx="11" ry="7.5" fill="#0a0520"   opacity="0.92"/>
+            <ellipse cx="34" cy="45" rx="10.5" ry="7"  fill="#2d1b69"  opacity="0.5"/>
+            <ellipse cx="34" cy="45" rx="11"   ry="7.5" fill="none" stroke="#7c3aed" strokeWidth="2"/>
+            {/* Right lens */}
+            <ellipse cx="66" cy="45" rx="11"   ry="7.5" fill="#0a0520"  opacity="0.92"/>
+            <ellipse cx="66" cy="45" rx="10.5" ry="7"   fill="#2d1b69"  opacity="0.5"/>
+            <ellipse cx="66" cy="45" rx="11"   ry="7.5"  fill="none" stroke="#7c3aed" strokeWidth="2"/>
+            {/* Curved bridge */}
+            <path d="M 45 43 Q 50 41.5 55 43" stroke="#7c3aed" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
+            {/* Temple arms */}
+            <line x1="23" y1="42.5" x2="18" y2="41.5" stroke="#7c3aed" strokeWidth="1.6" strokeLinecap="round"/>
+            <line x1="77" y1="42.5" x2="82" y2="41.5" stroke="#7c3aed" strokeWidth="1.6" strokeLinecap="round"/>
+            {/* Lens highlights */}
+            <ellipse cx="29.5" cy="41.5" rx="3.5" ry="2" fill="white" opacity="0.22"/>
+            <ellipse cx="61.5" cy="41.5" rx="3.5" ry="2" fill="white" opacity="0.22"/>
+            {/* Tiny bottom rim glow */}
+            <ellipse cx="34" cy="50.5" rx="8"   ry="2" fill="#7c3aed" opacity="0.18"/>
+            <ellipse cx="66" cy="50.5" rx="8"   ry="2" fill="#7c3aed" opacity="0.18"/>
+          </g>
+        )}
+
+        {/* BOW TIE */}
+        {hasBowTie && !isEgg && (
+          <g>
+            {/* Left wing */}
+            <path d="M 50 76 L 29 69 Q 24 76 29 83 L 50 76 Z" fill="url(#bowtieGrad)"/>
+            <path d="M 50 76 L 33 71 Q 30 75 33 80 L 50 76 Z" fill="white" opacity="0.13"/>
+            {/* Right wing */}
+            <path d="M 50 76 L 71 69 Q 76 76 71 83 L 50 76 Z" fill="url(#bowtieGrad)"/>
+            <path d="M 50 76 L 67 71 Q 70 75 67 80 L 50 76 Z" fill="white" opacity="0.13"/>
+            {/* Center knot */}
+            <ellipse cx="50" cy="76" rx="4.5" ry="5.5" fill="url(#bowtieGrad)"/>
+            <ellipse cx="50" cy="75" rx="2.5" ry="2"   fill="white"             opacity="0.18"/>
+          </g>
+        )}
+
+        {/* SHOOTING STAR */}
+        {hasStar && !isEgg && (
+          <g>
+            {/* Comet trail */}
+            <path d="M 82 8 Q 72 16 60 27" stroke="url(#starTrailGrad)" strokeWidth="4" fill="none" strokeLinecap="round"/>
+            <path d="M 82 8 Q 73 15 62 25" stroke="white"               strokeWidth="1" fill="none" strokeLinecap="round" opacity="0.35"/>
+            {/* Trail sparkle dots */}
+            <circle cx="75" cy="13" r="1.6" fill="#fde68a" opacity="0.9"/>
+            <circle cx="68" cy="19" r="1.1" fill="#fde68a" opacity="0.65"/>
+            <circle cx="62" cy="25" r="0.8" fill="#fde68a" opacity="0.4"/>
+            {/* 5-pointed star body */}
+            <path d="M 82 3 L 83.5 7.2 L 88 7.2 L 84.5 9.8 L 86 14 L 82 11.5 L 78 14 L 79.5 9.8 L 76 7.2 L 80.5 7.2 Z" fill="#fde68a"/>
+            {/* Star glow */}
+            <circle cx="82" cy="8"  r="6"   fill="#fbbf24" opacity="0.18"/>
+            <circle cx="82" cy="8"  r="2"   fill="white"   opacity="0.75"/>
+            {/* 4-point sparkle cross on star */}
+            <line x1="82" y1="1"  x2="82" y2="3"   stroke="#fef9c3" strokeWidth="1" opacity="0.8"/>
+            <line x1="79" y1="8"  x2="77" y2="8"   stroke="#fef9c3" strokeWidth="1" opacity="0.6"/>
+            <line x1="85" y1="8"  x2="87" y2="8"   stroke="#fef9c3" strokeWidth="1" opacity="0.6"/>
+          </g>
+        )}
+      </svg>
 
       {/* Fading tap hint */}
       <motion.div

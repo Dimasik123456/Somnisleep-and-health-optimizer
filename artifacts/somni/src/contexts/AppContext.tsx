@@ -15,6 +15,7 @@ export interface UserProfile {
   gender: string | null;
   current_skin: string;
   owned_skins: string[];
+  owned_accessories: string[];
 }
 
 interface AppContextType {

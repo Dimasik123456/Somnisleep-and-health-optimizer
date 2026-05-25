@@ -70,6 +70,7 @@ router.put("/me", requireAuth, async (req, res) => {
     "gender",
     "current_skin",
     "owned_skins",
+    "owned_accessories",
   ] as const;
 
   const updates: Record<string, unknown> = {};
