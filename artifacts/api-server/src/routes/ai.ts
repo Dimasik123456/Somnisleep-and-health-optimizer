@@ -7,9 +7,10 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 // Models tried in order — each has a separate free-tier quota bucket.
 const MODELS = [
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
   "gemini-2.0-flash-lite",
   "gemini-2.0-flash",
-  "gemini-1.5-pro",
 ];
 
 type GeminiResponse = {
@@ -106,6 +107,7 @@ User question: ${prompt.trim()}`;
   };
 
   let lastStatus = 0;
+  let sawQuota = false;
 
   for (const model of MODELS) {
     try {
@@ -122,6 +124,7 @@ User question: ${prompt.trim()}`;
       }
 
       lastStatus = result.status;
+      if (result.status === 429) sawQuota = true;
       req.log.warn(
         { model, status: result.status, body: result.raw.slice(0, 300), userId },
         "Gemini model failed, trying next",
@@ -138,7 +141,7 @@ User question: ${prompt.trim()}`;
   }
 
   // All models exhausted — surface a meaningful error code
-  if (lastStatus === 429) {
+  if (sawQuota) {
     res.status(429).json({
       error: "All AI models have reached their quota limit. Try again later.",
       code: "quota_exceeded",

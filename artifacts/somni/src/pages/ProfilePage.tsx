@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'wouter';
 import { useApp } from '@/contexts/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
 import { updateProfile } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
-import { Pencil, Check, X, Calendar, User2, Sparkles, Moon, Zap, Trash2, Code2, Loader2 } from 'lucide-react';
+import { Pencil, Check, X, Calendar, User2, Sparkles, Moon, Zap, Trash2, Code2, Loader2, Users, ChevronRight } from 'lucide-react';
 
 const DEV_EMAIL = 'dimaqwerty456@gmail.com';
 
@@ -168,6 +169,22 @@ export default function ProfilePage() {
         <StatChip icon={Sparkles} label={t('xp')} value={profile?.xp ?? 0} />
         <StatChip icon={Moon} label={t('level')} value={profile?.level ?? 1} />
         <StatChip icon={User2} label="🪙" value={profile?.moon_coins ?? 0} />
+      </div>
+
+      {/* Friends entry */}
+      <div className="px-4 mb-4">
+        <Link
+          href="/friends"
+          className="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 transition-all active:scale-[0.98]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center">
+              <Users className="w-4 h-4 text-primary" />
+            </div>
+            <span className="text-sm font-semibold text-white">{t('friends')}</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-white/40" />
+        </Link>
       </div>
 
       {/* Edit form */}

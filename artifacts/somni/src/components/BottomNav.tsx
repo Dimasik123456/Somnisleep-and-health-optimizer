@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { Moon, BarChart2, Wind, RotateCcw, Droplets, ShoppingBag, Trophy, Users } from 'lucide-react';
+import { Moon, BarChart2, Wind, RotateCcw, Droplets, ShoppingBag, Trophy } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export function BottomNav() {
@@ -14,7 +14,6 @@ export function BottomNav() {
     { href: '/nutrition', icon: Droplets,    label: t('nutrition') },
     { href: '/shop',      icon: ShoppingBag, label: t('shop') },
     { href: '/badges',    icon: Trophy,      label: t('badges') },
-    { href: '/friends',   icon: Users,       label: t('friends') },
   ];
 
   return (
