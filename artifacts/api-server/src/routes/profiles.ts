@@ -70,6 +70,8 @@ router.put("/me", requireAuth, async (req, res) => {
     "gender",
     "current_skin",
     "owned_skins",
+    "current_face",
+    "owned_faces",
     "owned_accessories",
     "owned_themes",
   ] as const;

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
+import { Moonagotchi, type MoonSkin, type MoonFace } from '@/components/Moonagotchi';
 import { ThemePreviewOverlay, type PreviewTheme } from '@/components/ThemePreviewOverlay';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, ShoppingBag, Eye } from 'lucide-react';
@@ -118,12 +118,16 @@ const SKINS: { id: MoonSkin; price: number; labelKey: string; descKey: string }[
   { id: 'cheese',  price: 75,  labelKey: 'skinCheese',  descKey: 'skinCheeseDesc'  },
   { id: 'galaxy',  price: 180, labelKey: 'skinGalaxy',  descKey: 'skinGalaxyDesc'  },
   { id: 'neon',    price: 150, labelKey: 'skinNeon',    descKey: 'skinNeonDesc'    },
-  { id: 'indo',    price: 110, labelKey: 'skinIndo',    descKey: 'skinIndoDesc'    },
   { id: 'panda',   price: 130, labelKey: 'skinPanda',   descKey: 'skinPandaDesc'   },
   { id: 'slime',   price: 160, labelKey: 'skinSlime',   descKey: 'skinSlimeDesc'   },
 ];
 
-type ShopTab = 'skins' | 'themes' | 'accessories';
+const FACES: { id: MoonFace; price: number; labelKey: string; descKey: string }[] = [
+  { id: 'default',     price: 0,   labelKey: 'faceDefault',     descKey: 'faceDefaultDesc'     },
+  { id: 'countryball', price: 100, labelKey: 'faceCountryball', descKey: 'faceCountryballDesc' },
+];
+
+type ShopTab = 'skins' | 'faces' | 'themes' | 'accessories';
 
 function fireConfetti() {
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.55 }, colors: ['#8b5cf6','#a78bfa','#c4b5fd','#fbbf24','#34d399','#f9a8d4'], startVelocity: 28, scalar: 0.95 });
@@ -142,6 +146,8 @@ export default function ShopPage() {
   const currentTheme             = (profile?.current_theme    ?? 'midnight').toLowerCase();
   const currentSkin: MoonSkin    = (profile?.current_skin as MoonSkin) ?? 'default';
   const ownedSkins:  string[]    = profile?.owned_skins       ?? ['default'];
+  const currentFace: MoonFace    = (profile?.current_face as MoonFace) ?? 'default';
+  const ownedFaces:  string[]    = profile?.owned_faces       ?? ['default'];
   const ownedThemes: string[]    = profile?.owned_themes      ?? ['midnight'];
 
   const slotsUsed = equipped.length;
@@ -234,6 +240,27 @@ export default function ShopPage() {
     } finally { setProcessing(null); }
   };
 
+  // ── Face handler ─────────────────────────────────────────────────────────────
+  const handleFace = async (faceId: MoonFace, price: number) => {
+    if (!profile || currentFace === faceId) return;
+    setProcessing(`face:${faceId}`);
+    try {
+      const isOwned = ownedFaces.includes(faceId) || price === 0;
+      const update: Record<string, unknown> = { current_face: faceId };
+      if (!isOwned) {
+        if (coins < price) throw new Error(t('notEnoughCoins'));
+        update.moon_coins  = coins - price;
+        update.owned_faces = [...ownedFaces, faceId];
+      }
+      await updateProfile(update);
+      await refreshProfile();
+      if (!isOwned) fireConfetti();
+      toast({ title: t('success'), description: `${faceId} face equipped!` });
+    } catch (e: any) {
+      toast({ title: t('error'), description: e.message, variant: 'destructive' });
+    } finally { setProcessing(null); }
+  };
+
   // ── Skin handler ─────────────────────────────────────────────────────────────
   const handleSkin = async (skinId: MoonSkin, price: number) => {
     if (!profile || currentSkin === skinId) return;
@@ -273,7 +300,7 @@ export default function ShopPage() {
 
       {/* Preview moon + coins */}
       <div className="flex flex-col items-center">
-        <Moonagotchi sleepHours={7} equippedAccessories={equipped} skin={currentSkin} size="md" />
+        <Moonagotchi sleepHours={7} equippedAccessories={equipped} skin={currentSkin} face={currentFace} size="md" />
         <div className="mt-5 bg-white/6 border border-white/10 px-5 py-2 rounded-2xl flex items-center gap-2">
           <span className="text-yellow-400 text-lg">🪙</span>
           <span className="text-white font-bold text-lg">{coins}</span>
@@ -285,6 +312,7 @@ export default function ShopPage() {
       <div className="flex gap-1.5 p-1 bg-white/5 border border-white/10 rounded-2xl">
         {([
           { id: 'skins',       label: t('moonSkins') },
+          { id: 'faces',       label: t('faces') },
           { id: 'themes',      label: t('themes') },
           { id: 'accessories', label: t('accessories') },
         ] as { id: ShopTab; label: string }[]).map(tab => (
@@ -314,11 +342,39 @@ export default function ShopPage() {
             return (
               <div key={skin.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_14px_rgba(139,92,246,0.2)]' : 'border-white/7'}`}>
                 <div className="w-14 h-14 mb-2 pointer-events-none">
-                  <Moonagotchi sleepHours={7} equippedAccessories={[]} skin={skin.id} size="sm" />
+                  <Moonagotchi sleepHours={7} equippedAccessories={[]} skin={skin.id} face={currentFace} size="sm" />
                 </div>
                 <span className="text-white text-sm font-semibold">{t(skin.labelKey as any)}</span>
                 <span className="text-[10px] text-white/35 mb-3">{skin.price === 0 ? t('free') : `🪙 ${skin.price}`}</span>
                 <button disabled={isEquipped || busy || !profile} onClick={() => handleSkin(skin.id, skin.price)}
+                  className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
+                  {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto"/> : isEquipped ? t('equipped') : isOwned ? t('equip') : t('buy')}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      )}
+
+      {/* ── Faces ─────────────────────────────────────── */}
+      {activeTab === 'faces' && (
+      <section>
+        <h2 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">{t('faces')}</h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          {FACES.map(face => {
+            const isEquipped = currentFace === face.id;
+            const isOwned    = ownedFaces.includes(face.id) || face.price === 0;
+            const busy       = processing === `face:${face.id}`;
+            return (
+              <div key={face.id} className={`bg-white/4 border rounded-2xl p-3 flex flex-col items-center text-center transition-all ${isEquipped ? 'border-primary/45 shadow-[0_0_14px_rgba(139,92,246,0.2)]' : 'border-white/7'}`}>
+                <div className="w-14 h-14 mb-2 pointer-events-none">
+                  <Moonagotchi sleepHours={7} equippedAccessories={[]} skin={currentSkin} face={face.id} size="sm" />
+                </div>
+                <span className="text-white text-sm font-semibold">{t(face.labelKey as any)}</span>
+                <span className="text-[10px] text-white/50 mb-1">{t(face.descKey as any)}</span>
+                <span className="text-[10px] text-white/35 mb-3">{face.price === 0 ? t('free') : `🪙 ${face.price}`}</span>
+                <button disabled={isEquipped || busy || !profile} onClick={() => handleFace(face.id, face.price)}
                   className={`w-full py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${isEquipped ? 'bg-white/8 text-white/50' : 'bg-primary hover:bg-primary/85 text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'}`}>
                   {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto"/> : isEquipped ? t('equipped') : isOwned ? t('equip') : t('buy')}
                 </button>
@@ -433,7 +489,7 @@ export default function ShopPage() {
               }`}>
                 {/* Mini moon preview with only this accessory */}
                 <div className="w-14 h-14 mb-2 pointer-events-none">
-                  <Moonagotchi sleepHours={7} equippedAccessories={[acc.id]} skin={currentSkin} size="sm" />
+                  <Moonagotchi sleepHours={7} equippedAccessories={[acc.id]} skin={currentSkin} face={currentFace} size="sm" />
                 </div>
 
                 <span className="text-white text-xs font-semibold leading-tight">{acc.id}</span>

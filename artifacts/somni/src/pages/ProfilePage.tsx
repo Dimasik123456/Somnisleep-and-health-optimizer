@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { useApp } from '@/contexts/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
+import { Moonagotchi, type MoonSkin, type MoonFace } from '@/components/Moonagotchi';
 import { updateProfile } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 import { Pencil, Check, X, Calendar, User2, Sparkles, Moon, Zap, Trash2, Code2, Loader2, Users, ChevronRight } from 'lucide-react';
@@ -105,6 +105,7 @@ export default function ProfilePage() {
 
   const age = useMemo(() => calcAge(profile?.date_of_birth ?? ''), [profile?.date_of_birth]);
   const skin = (profile?.current_skin as MoonSkin) ?? 'default';
+  const face = (profile?.current_face as MoonFace) ?? 'default';
   const accessories = profile?.accessories ?? [];
 
   const GENDERS = [
@@ -130,7 +131,7 @@ export default function ProfilePage() {
       {/* Avatar + name hero */}
       <div className="flex flex-col items-center px-4 pb-4">
         <div className="relative">
-          <Moonagotchi sleepHours={7} equippedAccessories={accessories} skin={skin} size="lg" />
+          <Moonagotchi sleepHours={7} equippedAccessories={accessories} skin={skin} face={face} size="lg" />
           {skin !== 'default' && (
             <span className="absolute -bottom-1 -right-1 text-xs bg-primary/80 border border-primary/40 text-white px-2 py-0.5 rounded-full font-semibold capitalize">
               {skin}

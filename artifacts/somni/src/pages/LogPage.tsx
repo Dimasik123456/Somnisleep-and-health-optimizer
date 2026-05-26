@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
+import { Moonagotchi, type MoonSkin, type MoonFace } from '@/components/Moonagotchi';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
@@ -97,6 +97,7 @@ export default function LogPage() {
   const [aiAnalysisErr, setAiAnalysisErr] = useState('');
 
   const skin = (profile?.current_skin as MoonSkin) ?? 'default';
+  const face = (profile?.current_face as MoonFace) ?? 'default';
   const userLevel = profile?.level ?? 1;
   const hasPreSleepPerk = userLevel >= 5;
 
@@ -175,7 +176,7 @@ export default function LogPage() {
 
       {/* Hero — moon + big hours display */}
       <div className="flex flex-col items-center pt-4 pb-3 relative">
-        <Moonagotchi sleepHours={sleepHours} equippedAccessories={profile?.accessories ?? []} skin={skin} size="md" />
+        <Moonagotchi sleepHours={sleepHours} equippedAccessories={profile?.accessories ?? []} skin={skin} face={face} size="md" />
         <div className="mt-3 text-center">
           <div className="text-5xl font-bold text-white tracking-tight leading-none">
             {sleepHours}<span className="text-2xl text-white/50 font-medium ml-1">h</span>

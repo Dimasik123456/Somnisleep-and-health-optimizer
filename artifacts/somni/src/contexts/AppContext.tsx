@@ -15,6 +15,8 @@ export interface UserProfile {
   gender: string | null;
   current_skin: string;
   owned_skins: string[];
+  current_face: string;
+  owned_faces: string[];
   owned_accessories: string[];
   owned_themes: string[];
 }

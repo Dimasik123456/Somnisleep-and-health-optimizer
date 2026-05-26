@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Moonagotchi, type MoonSkin } from '@/components/Moonagotchi';
+import { Moonagotchi, type MoonSkin, type MoonFace } from '@/components/Moonagotchi';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
 import { Loader2, Zap, Brain, Coffee, Smartphone, Award, TrendingUp, Sparkles, Send, AlertCircle } from 'lucide-react';
@@ -31,6 +31,7 @@ export default function DashboardPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const skin = (profile?.current_skin as MoonSkin) ?? 'default';
+  const face = (profile?.current_face as MoonFace) ?? 'default';
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -127,7 +128,7 @@ export default function DashboardPage() {
 
       {/* Moonagotchi hero */}
       <div className="flex flex-col items-center pt-1">
-        <Moonagotchi sleepHours={avgSleep || 7} equippedAccessories={profile?.accessories || []} skin={skin} size="lg" />
+        <Moonagotchi sleepHours={avgSleep || 7} equippedAccessories={profile?.accessories || []} skin={skin} face={face} size="lg" />
         <h2 className="text-base font-semibold mt-3 text-white/70">
           {profile?.username ? `${profile.username}'s ${t('yourMoon')}` : t('yourMoon')}
         </h2>

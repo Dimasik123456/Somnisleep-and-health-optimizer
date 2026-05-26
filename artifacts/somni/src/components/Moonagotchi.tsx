@@ -3,13 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 
-export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon' | 'indo' | 'panda' | 'slime';
+export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon' | 'panda' | 'slime';
+export type MoonFace = 'default' | 'countryball';
 
 interface MoonagotchiProps {
   sleepHours: number;
   equippedAccessories: string[];
   size?: 'sm' | 'md' | 'lg';
   skin?: MoonSkin;
+  face?: MoonFace;
 }
 
 const MOON_MESSAGES = [
@@ -32,12 +34,11 @@ const SKIN_STYLES: Record<MoonSkin, {
   cheese:  { bodyFill: 'url(#cheeseGlow)', craterFill: '#b45309', shadowColor: 'rgba(251,191,36,0.45)'  },
   galaxy:  { bodyFill: 'url(#galaxyGlow)', craterFill: '#818cf8', shadowColor: 'rgba(99,102,241,0.55)'  },
   neon:    { bodyFill: 'url(#neonGlow)',   craterFill: '#0e7490', shadowColor: 'rgba(34,211,238,0.55)'  },
-  indo:    { bodyFill: '#fafafa',          craterFill: '#fca5a5', shadowColor: 'rgba(220,38,38,0.5)'    },
   panda:   { bodyFill: '#fafafa',          craterFill: '#475569', shadowColor: 'rgba(15,23,42,0.5)'     },
   slime:   { bodyFill: 'url(#slimeGlow)',  craterFill: '#15803d', shadowColor: 'rgba(34,197,94,0.55)'   },
 };
 
-export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin = 'default' }: MoonagotchiProps) {
+export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin = 'default', face = 'default' }: MoonagotchiProps) {
   const { language } = useLanguage();
   const [tapCount, setTapCount]   = useState(0);
   const [animKey, setAnimKey]     = useState(0);
@@ -187,14 +188,6 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
         {/* ── Moon body ───────────────────────────────── */}
         <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : s.bodyFill} />
 
-        {/* INDO: red top half (countryball style) */}
-        {skin === 'indo' && !isEgg && (
-          <g>
-            <path d="M 5 50 A 45 45 0 0 1 95 50 Z" fill="#dc2626" />
-            <path d="M 8 47 A 45 45 0 0 1 50 8" fill="none" stroke="white" strokeWidth="2" opacity="0.25" />
-          </g>
-        )}
-
         {/* PANDA: black eye patches */}
         {skin === 'panda' && !isEgg && (
           <g fill="#0f172a">
@@ -239,27 +232,34 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
             <path d="M 28 42 L 40 46"/><path d="M 72 42 L 60 46"/>
           </g>
         )}
-        {!isEgg && expression === 'exhausted' && (
+        {/* COUNTRYBALL FACE: big white eyes with thick black outline */}
+        {!isEgg && face === 'countryball' && (
+          <g>
+            <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
+            <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
+          </g>
+        )}
+        {!isEgg && face === 'default' && expression === 'exhausted' && (
           <g stroke="#334155" strokeWidth="2" strokeLinecap="round" fill="none">
             <path d="M 30 45 Q 35 48 40 45"/><path d="M 60 45 Q 65 48 70 45"/>
           </g>
         )}
-        {!isEgg && expression === 'sad' && (
+        {!isEgg && face === 'default' && expression === 'sad' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round">
             <line x1="30" y1="45" x2="40" y2="45"/><line x1="60" y1="45" x2="70" y2="45"/>
           </g>
         )}
-        {!isEgg && expression === 'neutral' && (
+        {!isEgg && face === 'default' && expression === 'neutral' && (
           <g fill="#334155">
             <circle cx="35" cy="45" r="4"/><circle cx="65" cy="45" r="4"/>
           </g>
         )}
-        {!isEgg && expression === 'happy' && (
+        {!isEgg && face === 'default' && expression === 'happy' && (
           <g stroke="#334155" strokeWidth="3" strokeLinecap="round" fill="none">
             <path d="M 30 45 Q 35 40 40 45"/><path d="M 60 45 Q 65 40 70 45"/>
           </g>
         )}
-        {!isEgg && expression === 'blissful' && (
+        {!isEgg && face === 'default' && expression === 'blissful' && (
           <g fill="#334155">
             <path d="M35 40 l3 8 l-6 0 z" transform="rotate(18 35 45)"/>
             <path d="M65 40 l3 8 l-6 0 z" transform="rotate(-18 65 45)"/>
