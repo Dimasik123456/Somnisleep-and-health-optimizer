@@ -239,45 +239,25 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
             <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
             <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
 
-            {/* exhausted — heavy droopy lids + tiny bottom pupils */}
+            {/* exhausted — heavy droopy lids */}
             {expression === 'exhausted' && (
               <g>
                 <path d="M 27.3 49 A 9 11 0 0 0 44.7 49 Z" fill="#0a0a0a"/>
                 <path d="M 55.3 49 A 9 11 0 0 0 72.7 49 Z" fill="#0a0a0a"/>
-                <circle cx="36" cy="52" r="2.2" fill="#0a0a0a"/>
-                <circle cx="64" cy="52" r="2.2" fill="#0a0a0a"/>
               </g>
             )}
 
-            {/* sad — pupils down + blue tears */}
+            {/* sad — blue tears */}
             {expression === 'sad' && (
               <g>
-                <circle cx="36" cy="50" r="3.5" fill="#0a0a0a"/>
-                <circle cx="37" cy="49" r="1"   fill="white"/>
-                <circle cx="64" cy="50" r="3.5" fill="#0a0a0a"/>
-                <circle cx="65" cy="49" r="1"   fill="white"/>
                 <ellipse cx="34" cy="59" rx="1.5" ry="3" fill="#93c5fd"/>
                 <ellipse cx="62" cy="59" rx="1.5" ry="3" fill="#93c5fd"/>
               </g>
             )}
 
-            {/* neutral — centered pupils */}
-            {expression === 'neutral' && (
-              <g>
-                <circle cx="36" cy="46" r="3.5" fill="#0a0a0a"/>
-                <circle cx="37" cy="44" r="1.2" fill="white"/>
-                <circle cx="64" cy="46" r="3.5" fill="#0a0a0a"/>
-                <circle cx="65" cy="44" r="1.2" fill="white"/>
-              </g>
-            )}
-
-            {/* happy — pupils up + arched eyebrows */}
+            {/* happy — arched eyebrows */}
             {expression === 'happy' && (
               <g>
-                <circle cx="36" cy="43" r="3.5" fill="#0a0a0a"/>
-                <circle cx="37" cy="42" r="1.2" fill="white"/>
-                <circle cx="64" cy="43" r="3.5" fill="#0a0a0a"/>
-                <circle cx="65" cy="42" r="1.2" fill="white"/>
                 <path d="M 28 36 Q 36 31 44 36" stroke="#0a0a0a" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
                 <path d="M 56 36 Q 64 31 72 36" stroke="#0a0a0a" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
               </g>
