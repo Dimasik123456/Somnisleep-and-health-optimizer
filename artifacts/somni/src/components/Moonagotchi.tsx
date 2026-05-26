@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 
-export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon';
+export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon' | 'indo' | 'panda' | 'slime';
 
 interface MoonagotchiProps {
   sleepHours: number;
@@ -32,6 +32,9 @@ const SKIN_STYLES: Record<MoonSkin, {
   cheese:  { bodyFill: 'url(#cheeseGlow)', craterFill: '#b45309', shadowColor: 'rgba(251,191,36,0.45)'  },
   galaxy:  { bodyFill: 'url(#galaxyGlow)', craterFill: '#818cf8', shadowColor: 'rgba(99,102,241,0.55)'  },
   neon:    { bodyFill: 'url(#neonGlow)',   craterFill: '#0e7490', shadowColor: 'rgba(34,211,238,0.55)'  },
+  indo:    { bodyFill: '#fafafa',          craterFill: '#fca5a5', shadowColor: 'rgba(220,38,38,0.5)'    },
+  panda:   { bodyFill: '#fafafa',          craterFill: '#475569', shadowColor: 'rgba(15,23,42,0.5)'     },
+  slime:   { bodyFill: 'url(#slimeGlow)',  craterFill: '#15803d', shadowColor: 'rgba(34,197,94,0.55)'   },
 };
 
 export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin = 'default' }: MoonagotchiProps) {
@@ -134,6 +137,11 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
             <stop offset="50%"  stopColor="#22d3ee" stopOpacity="1"/>
             <stop offset="100%" stopColor="#0e7490" stopOpacity="1"/>
           </radialGradient>
+          <radialGradient id="slimeGlow" cx="35%" cy="35%" r="70%">
+            <stop offset="0%"   stopColor="#bbf7d0" stopOpacity="1"/>
+            <stop offset="55%"  stopColor="#4ade80" stopOpacity="1"/>
+            <stop offset="100%" stopColor="#15803d" stopOpacity="1"/>
+          </radialGradient>
 
           {/* Wizard Hat */}
           <linearGradient id="hatBodyGrad" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -178,6 +186,34 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
 
         {/* ── Moon body ───────────────────────────────── */}
         <circle cx="50" cy="50" r="45" fill={isEgg ? '#ffb3b3' : s.bodyFill} />
+
+        {/* INDO: red top half (countryball style) */}
+        {skin === 'indo' && !isEgg && (
+          <g>
+            <path d="M 5 50 A 45 45 0 0 1 95 50 Z" fill="#dc2626" />
+            <path d="M 8 47 A 45 45 0 0 1 50 8" fill="none" stroke="white" strokeWidth="2" opacity="0.25" />
+          </g>
+        )}
+
+        {/* PANDA: black eye patches */}
+        {skin === 'panda' && !isEgg && (
+          <g fill="#0f172a">
+            <ellipse cx="35" cy="45" rx="9" ry="10" />
+            <ellipse cx="65" cy="45" rx="9" ry="10" />
+            <ellipse cx="50" cy="22" rx="6" ry="4" opacity="0.85" />
+            <ellipse cx="30" cy="22" rx="5.5" ry="4" opacity="0.85" />
+            <ellipse cx="70" cy="22" rx="5.5" ry="4" opacity="0.85" />
+          </g>
+        )}
+
+        {/* SLIME: drip + shine */}
+        {skin === 'slime' && !isEgg && (
+          <g>
+            <ellipse cx="40" cy="92" rx="5" ry="3.5" fill="url(#slimeGlow)" />
+            <ellipse cx="62" cy="94" rx="3" ry="2" fill="url(#slimeGlow)" />
+            <ellipse cx="38" cy="28" rx="7" ry="4" fill="white" opacity="0.35" transform="rotate(-25 38 28)" />
+          </g>
+        )}
 
         {/* Galaxy star speckles */}
         {skin === 'galaxy' && !isEgg && (

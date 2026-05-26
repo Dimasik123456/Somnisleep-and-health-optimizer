@@ -118,7 +118,12 @@ const SKINS: { id: MoonSkin; price: number; labelKey: string; descKey: string }[
   { id: 'cheese',  price: 75,  labelKey: 'skinCheese',  descKey: 'skinCheeseDesc'  },
   { id: 'galaxy',  price: 180, labelKey: 'skinGalaxy',  descKey: 'skinGalaxyDesc'  },
   { id: 'neon',    price: 150, labelKey: 'skinNeon',    descKey: 'skinNeonDesc'    },
+  { id: 'indo',    price: 110, labelKey: 'skinIndo',    descKey: 'skinIndoDesc'    },
+  { id: 'panda',   price: 130, labelKey: 'skinPanda',   descKey: 'skinPandaDesc'   },
+  { id: 'slime',   price: 160, labelKey: 'skinSlime',   descKey: 'skinSlimeDesc'   },
 ];
+
+type ShopTab = 'skins' | 'themes' | 'accessories';
 
 function fireConfetti() {
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.55 }, colors: ['#8b5cf6','#a78bfa','#c4b5fd','#fbbf24','#34d399','#f9a8d4'], startVelocity: 28, scalar: 0.95 });
@@ -129,6 +134,7 @@ export default function ShopPage() {
   const { t, language } = useLanguage();
   const [processing, setProcessing] = useState<string | null>(null);
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme | null>(null);
+  const [activeTab, setActiveTab] = useState<ShopTab>('skins');
 
   const equipped:      string[]  = profile?.accessories       ?? [];
   const owned:         string[]  = profile?.owned_accessories ?? [];
@@ -275,7 +281,29 @@ export default function ShopPage() {
         </div>
       </div>
 
+      {/* ── Category Tabs ──────────────────────────────── */}
+      <div className="flex gap-1.5 p-1 bg-white/5 border border-white/10 rounded-2xl">
+        {([
+          { id: 'skins',       label: t('moonSkins') },
+          { id: 'themes',      label: t('themes') },
+          { id: 'accessories', label: t('accessories') },
+        ] as { id: ShopTab; label: string }[]).map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 ${
+              activeTab === tab.id
+                ? 'bg-primary text-white shadow-[0_0_12px_rgba(139,92,246,0.35)]'
+                : 'text-white/55 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* ── Moon Skins ───────────────────────────────── */}
+      {activeTab === 'skins' && (
       <section>
         <h2 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">{t('moonSkins')}</h2>
         <div className="grid grid-cols-2 gap-2.5">
@@ -299,8 +327,10 @@ export default function ShopPage() {
           })}
         </div>
       </section>
+      )}
 
       {/* ── Themes ───────────────────────────────────── */}
+      {activeTab === 'themes' && (
       <section>
         <h2 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">{t('themes')}</h2>
         <div className="grid grid-cols-2 gap-2.5">
@@ -358,8 +388,10 @@ export default function ShopPage() {
           })}
         </div>
       </section>
+      )}
 
       {/* ── Accessories ──────────────────────────────── */}
+      {activeTab === 'accessories' && (
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xs font-semibold text-white/40 uppercase tracking-wider">{t('accessories')}</h2>
@@ -441,6 +473,7 @@ export default function ShopPage() {
           })}
         </div>
       </section>
+      )}
 
     </div>
     </>
