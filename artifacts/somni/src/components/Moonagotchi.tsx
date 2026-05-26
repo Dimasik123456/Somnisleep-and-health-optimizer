@@ -266,13 +266,13 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
           </g>
         )}
 
-        {/* Mouth */}
+        {/* Mouth — hidden for countryball face */}
         {isEgg          && <path d="M 40 65 Q 50 55 60 65" stroke="#7f1d1d" strokeWidth="3" fill="none" strokeLinecap="round"/>}
-        {!isEgg && expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
-        {!isEgg && expression === 'sad'       && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
-        {!isEgg && expression === 'neutral'   && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round"/>}
-        {!isEgg && expression === 'happy'     && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
-        {!isEgg && expression === 'blissful'  && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
+        {!isEgg && face === 'default' && expression === 'exhausted' && <path d="M 40 65 Q 50 55 60 65" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
+        {!isEgg && face === 'default' && expression === 'sad'       && <path d="M 42 62 Q 50 58 58 62" stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round"/>}
+        {!isEgg && face === 'default' && expression === 'neutral'   && <line x1="45" y1="60" x2="55" y2="60" stroke="#334155" strokeWidth="2" strokeLinecap="round"/>}
+        {!isEgg && face === 'default' && expression === 'happy'     && <path d="M 40 58 Q 50 68 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
+        {!isEgg && face === 'default' && expression === 'blissful'  && <path d="M 40 58 Q 50 70 60 58" stroke="#334155" strokeWidth="3" fill="none" strokeLinecap="round"/>}
 
         {/* ── Accessories ─────────────────────────────── */}
 
