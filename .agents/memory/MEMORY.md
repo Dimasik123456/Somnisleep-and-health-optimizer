@@ -1,0 +1,1 @@
+- [Moonagotchi face system](moonagotchi-faces.md) — MoonFace type, shop catalog, DB columns, and SVG rendering checklist.

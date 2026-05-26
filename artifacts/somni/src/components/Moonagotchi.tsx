@@ -4,7 +4,7 @@ import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export type MoonSkin = 'default' | 'cheese' | 'galaxy' | 'neon' | 'panda' | 'slime';
-export type MoonFace = 'default' | 'countryball';
+export type MoonFace = 'default' | 'countryball' | 'realistic' | 'anime';
 
 interface MoonagotchiProps {
   sleepHours: number;
@@ -300,6 +300,226 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
           <g fill="#334155">
             <path d="M35 40 l3 8 l-6 0 z" transform="rotate(18 35 45)"/>
             <path d="M65 40 l3 8 l-6 0 z" transform="rotate(-18 65 45)"/>
+          </g>
+        )}
+
+        {/* ── REALISTIC FACE ─────────────────────────── */}
+        {!isEgg && face === 'realistic' && (
+          <g>
+            {/* blissful — closed squinting happy eyes */}
+            {expression === 'blissful' && (
+              <g strokeLinecap="round" fill="none">
+                <path d="M 24 47 Q 35 40 46 47" stroke="#1a1a2e" strokeWidth="2.5"/>
+                <path d="M 26 49 Q 35 53 44 49" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <line x1="24" y1="47" x2="21" y2="45" stroke="#1a1a2e" strokeWidth="1"/>
+                <line x1="46" y1="47" x2="49" y2="45" stroke="#1a1a2e" strokeWidth="1"/>
+                <path d="M 54 47 Q 65 40 76 47" stroke="#1a1a2e" strokeWidth="2.5"/>
+                <path d="M 56 49 Q 65 53 74 49" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <line x1="54" y1="47" x2="51" y2="45" stroke="#1a1a2e" strokeWidth="1"/>
+                <line x1="76" y1="47" x2="79" y2="45" stroke="#1a1a2e" strokeWidth="1"/>
+              </g>
+            )}
+            {/* exhausted — heavy droopy lid */}
+            {expression === 'exhausted' && (
+              <g>
+                <ellipse cx="35" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="35" cy="51" r="4"   fill="#7c5c2e"/>
+                <circle cx="35" cy="51" r="2"   fill="#0f0f0f"/>
+                <path d="M 24 49 Q 35 44 46 49" stroke="#1a1a2e" strokeWidth="5" fill="none" strokeLinecap="round"/>
+                <line x1="30" y1="45" x2="28" y2="42" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="35" y1="44" x2="35" y2="41" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="40" y1="45" x2="42" y2="42" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <ellipse cx="65" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="65" cy="51" r="4"   fill="#7c5c2e"/>
+                <circle cx="65" cy="51" r="2"   fill="#0f0f0f"/>
+                <path d="M 54 49 Q 65 44 76 49" stroke="#1a1a2e" strokeWidth="5" fill="none" strokeLinecap="round"/>
+                <line x1="60" y1="45" x2="58" y2="42" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="65" y1="44" x2="65" y2="41" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="70" y1="45" x2="72" y2="42" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+              </g>
+            )}
+            {/* sad — iris down + lashes + tear */}
+            {expression === 'sad' && (
+              <g>
+                <ellipse cx="35" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="35" cy="48" r="5"   fill="#7c5c2e"/>
+                <circle cx="35" cy="48" r="2.5" fill="#0f0f0f"/>
+                <circle cx="37" cy="46" r="1.2" fill="white"/>
+                <path d="M 24 43 Q 35 39 46 43" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                <line x1="27" y1="41" x2="25" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="31" y1="39" x2="30" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="35" y1="39" x2="35" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="39" y1="39" x2="40" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="43" y1="41" x2="45" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <ellipse cx="32" cy="57" rx="1.5" ry="3" fill="#93c5fd"/>
+                <ellipse cx="65" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="65" cy="48" r="5"   fill="#7c5c2e"/>
+                <circle cx="65" cy="48" r="2.5" fill="#0f0f0f"/>
+                <circle cx="67" cy="46" r="1.2" fill="white"/>
+                <path d="M 54 43 Q 65 39 76 43" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                <line x1="57" y1="41" x2="55" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="61" y1="39" x2="60" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="65" y1="39" x2="65" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="69" y1="39" x2="70" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="73" y1="41" x2="75" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <ellipse cx="62" cy="57" rx="1.5" ry="3" fill="#93c5fd"/>
+              </g>
+            )}
+            {/* neutral — iris centered */}
+            {expression === 'neutral' && (
+              <g>
+                <ellipse cx="35" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="35" cy="46" r="5"   fill="#7c5c2e"/>
+                <circle cx="35" cy="46" r="2.5" fill="#0f0f0f"/>
+                <circle cx="37" cy="44" r="1.3" fill="white"/>
+                <path d="M 24 43 Q 35 38 46 43" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                <line x1="27" y1="41" x2="25" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="31" y1="39" x2="30" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="35" y1="39" x2="35" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="39" y1="39" x2="40" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="43" y1="41" x2="45" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <ellipse cx="65" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="65" cy="46" r="5"   fill="#7c5c2e"/>
+                <circle cx="65" cy="46" r="2.5" fill="#0f0f0f"/>
+                <circle cx="67" cy="44" r="1.3" fill="white"/>
+                <path d="M 54 43 Q 65 38 76 43" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                <line x1="57" y1="41" x2="55" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="61" y1="39" x2="60" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="65" y1="39" x2="65" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="69" y1="39" x2="70" y2="36" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="73" y1="41" x2="75" y2="38" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+              </g>
+            )}
+            {/* happy — iris up + arched eyebrows */}
+            {expression === 'happy' && (
+              <g>
+                <ellipse cx="35" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="35" cy="44" r="5"   fill="#7c5c2e"/>
+                <circle cx="35" cy="44" r="2.5" fill="#0f0f0f"/>
+                <circle cx="37" cy="42" r="1.3" fill="white"/>
+                <path d="M 24 42 Q 35 36 46 42" stroke="#1a1a2e" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+                <line x1="27" y1="40" x2="25" y2="37" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="31" y1="38" x2="30" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="35" y1="38" x2="35" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="39" y1="38" x2="40" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="43" y1="40" x2="45" y2="37" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <path d="M 25 34 Q 35 29 45 34" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+                <ellipse cx="65" cy="46" rx="11" ry="7" fill="white" stroke="#1a1a2e" strokeWidth="1.5"/>
+                <circle cx="65" cy="44" r="5"   fill="#7c5c2e"/>
+                <circle cx="65" cy="44" r="2.5" fill="#0f0f0f"/>
+                <circle cx="67" cy="42" r="1.3" fill="white"/>
+                <path d="M 54 42 Q 65 36 76 42" stroke="#1a1a2e" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+                <line x1="57" y1="40" x2="55" y2="37" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="61" y1="38" x2="60" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="65" y1="38" x2="65" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="69" y1="38" x2="70" y2="35" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <line x1="73" y1="40" x2="75" y2="37" stroke="#1a1a2e" strokeWidth="1.3" strokeLinecap="round"/>
+                <path d="M 55 34 Q 65 29 75 34" stroke="#1a1a2e" strokeWidth="2" fill="none" strokeLinecap="round"/>
+              </g>
+            )}
+          </g>
+        )}
+
+        {/* ── ANIME FACE ──────────────────────────────── */}
+        {!isEgg && face === 'anime' && (
+          <g>
+            {/* blissful — curved closed eyes + pink blush */}
+            {expression === 'blissful' && (
+              <g>
+                <path d="M 27 46 Q 36 38 45 46" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 55 46 Q 64 38 73 46" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <rect x="24" y="50" width="14" height="4" rx="2" fill="#f9a8d4" opacity="0.55"/>
+                <rect x="62" y="50" width="14" height="4" rx="2" fill="#f9a8d4" opacity="0.55"/>
+              </g>
+            )}
+            {/* exhausted — heavy half-lid, small iris */}
+            {expression === 'exhausted' && (
+              <g>
+                <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="36" cy="48" rx="7.5" ry="7" fill="#6d28d9"/>
+                <ellipse cx="35" cy="44" rx="4"   ry="2.5" fill="#a78bfa" opacity="0.5"/>
+                <ellipse cx="36" cy="49" rx="4"   ry="4"   fill="#0a0a0a"/>
+                <ellipse cx="33" cy="44" rx="2.2" ry="1.5" fill="white" opacity="0.9"/>
+                <path d="M 27 47 Q 36 40 45 47" stroke="#111" strokeWidth="6" fill="none" strokeLinecap="round"/>
+                <path d="M 27 52 Q 36 56 45 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="64" cy="48" rx="7.5" ry="7" fill="#6d28d9"/>
+                <ellipse cx="63" cy="44" rx="4"   ry="2.5" fill="#a78bfa" opacity="0.5"/>
+                <ellipse cx="64" cy="49" rx="4"   ry="4"   fill="#0a0a0a"/>
+                <ellipse cx="61" cy="44" rx="2.2" ry="1.5" fill="white" opacity="0.9"/>
+                <path d="M 55 47 Q 64 40 73 47" stroke="#111" strokeWidth="6" fill="none" strokeLinecap="round"/>
+                <path d="M 55 52 Q 64 56 73 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+              </g>
+            )}
+            {/* sad — full eyes + large anime teardrops */}
+            {expression === 'sad' && (
+              <g>
+                <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="36" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="35" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="36" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="33" cy="41" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="39" cy="44" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 27 40 Q 36 34 45 40" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 27 52 Q 36 56 45 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <path d="M 33 57 Q 30 66 35 68 Q 40 66 37 57 Z" fill="#bfdbfe" opacity="0.9"/>
+                <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="64" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="63" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="64" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="61" cy="41" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="67" cy="44" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 55 40 Q 64 34 73 40" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 55 52 Q 64 56 73 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <path d="M 61 57 Q 58 66 63 68 Q 68 66 65 57 Z" fill="#bfdbfe" opacity="0.9"/>
+              </g>
+            )}
+            {/* neutral — full sparkly anime eyes */}
+            {expression === 'neutral' && (
+              <g>
+                <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="36" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="35" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="36" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="33" cy="41" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="39" cy="44" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 27 40 Q 36 34 45 40" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 27 52 Q 36 56 45 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="64" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="63" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="64" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="61" cy="41" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="67" cy="44" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 55 40 Q 64 34 73 40" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 55 52 Q 64 56 73 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+              </g>
+            )}
+            {/* happy — lifted lids + extra sparkle lines */}
+            {expression === 'happy' && (
+              <g>
+                <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="36" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="35" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="36" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="33" cy="40" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="39" cy="43" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 27 38 Q 36 32 45 38" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 27 52 Q 36 56 45 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <line x1="46" y1="39" x2="49" y2="36" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round"/>
+                <line x1="46" y1="42" x2="50" y2="42" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round"/>
+                <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#111" strokeWidth="2"/>
+                <ellipse cx="64" cy="47" rx="7.5" ry="9" fill="#6d28d9"/>
+                <ellipse cx="63" cy="42" rx="5"   ry="3"  fill="#a78bfa" opacity="0.55"/>
+                <ellipse cx="64" cy="48" rx="4"   ry="5"  fill="#0a0a0a"/>
+                <ellipse cx="61" cy="40" rx="2.5" ry="1.8" fill="white" opacity="0.95"/>
+                <circle  cx="67" cy="43" r="1.3"            fill="white" opacity="0.8"/>
+                <path d="M 55 38 Q 64 32 73 38" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <path d="M 55 52 Q 64 56 73 52" stroke="#333" strokeWidth="1" fill="none" strokeLinecap="round"/>
+                <line x1="74" y1="39" x2="77" y2="36" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round"/>
+                <line x1="74" y1="42" x2="78" y2="42" stroke="#a78bfa" strokeWidth="1.5" strokeLinecap="round"/>
+              </g>
+            )}
           </g>
         )}
 

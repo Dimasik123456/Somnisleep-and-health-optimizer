@@ -164,6 +164,10 @@ export const translations = {
     faceDefaultDesc: "Your moon's natural look 😌",
     faceCountryball: "Countryball Eyes",
     faceCountryballDesc: "Big shocked stare 👀",
+    faceRealistic: "Realistic Eyes",
+    faceRealisticDesc: "Detailed iris & lashes 👁️",
+    faceAnime: "Anime Eyes",
+    faceAnimeDesc: "Big sparkling anime eyes ✨",
     profile: "Profile",
     // Theme names
     themeMidnight: "Midnight",
@@ -364,6 +368,10 @@ export const translations = {
     faceDefaultDesc: "Звичний вигляд місяця 😌",
     faceCountryball: "Очі кантрібола",
     faceCountryballDesc: "Великий здивований погляд 👀",
+    faceRealistic: "Реалістичні очі",
+    faceRealisticDesc: "Деталізована райдужка та вії 👁️",
+    faceAnime: "Аніме очі",
+    faceAnimeDesc: "Великі блискучі аніме очі ✨",
     profile: "Профіль",
     // Theme names
     themeMidnight: "Північ",

@@ -125,6 +125,8 @@ const SKINS: { id: MoonSkin; price: number; labelKey: string; descKey: string }[
 const FACES: { id: MoonFace; price: number; labelKey: string; descKey: string }[] = [
   { id: 'default',     price: 0,   labelKey: 'faceDefault',     descKey: 'faceDefaultDesc'     },
   { id: 'countryball', price: 100, labelKey: 'faceCountryball', descKey: 'faceCountryballDesc' },
+  { id: 'realistic',   price: 120, labelKey: 'faceRealistic',   descKey: 'faceRealisticDesc'   },
+  { id: 'anime',       price: 150, labelKey: 'faceAnime',       descKey: 'faceAnimeDesc'       },
 ];
 
 type ShopTab = 'skins' | 'faces' | 'themes' | 'accessories';
