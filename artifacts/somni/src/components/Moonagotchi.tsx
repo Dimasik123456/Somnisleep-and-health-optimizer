@@ -232,11 +232,68 @@ export function Moonagotchi({ sleepHours, equippedAccessories, size = 'md', skin
             <path d="M 28 42 L 40 46"/><path d="M 72 42 L 60 46"/>
           </g>
         )}
-        {/* COUNTRYBALL FACE: big white eyes with thick black outline */}
+        {/* COUNTRYBALL FACE: big white eyes with expression-specific pupils */}
         {!isEgg && face === 'countryball' && (
           <g>
+            {/* Eye whites */}
             <ellipse cx="36" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
             <ellipse cx="64" cy="46" rx="9" ry="11" fill="white" stroke="#0a0a0a" strokeWidth="2.5"/>
+
+            {/* exhausted — heavy droopy lids + tiny bottom pupils */}
+            {expression === 'exhausted' && (
+              <g>
+                <path d="M 27.3 49 A 9 11 0 0 0 44.7 49 Z" fill="#0a0a0a"/>
+                <path d="M 55.3 49 A 9 11 0 0 0 72.7 49 Z" fill="#0a0a0a"/>
+                <circle cx="36" cy="52" r="2.2" fill="#0a0a0a"/>
+                <circle cx="64" cy="52" r="2.2" fill="#0a0a0a"/>
+              </g>
+            )}
+
+            {/* sad — pupils down + blue tears */}
+            {expression === 'sad' && (
+              <g>
+                <circle cx="36" cy="50" r="3.5" fill="#0a0a0a"/>
+                <circle cx="37" cy="49" r="1"   fill="white"/>
+                <circle cx="64" cy="50" r="3.5" fill="#0a0a0a"/>
+                <circle cx="65" cy="49" r="1"   fill="white"/>
+                <ellipse cx="34" cy="59" rx="1.5" ry="3" fill="#93c5fd"/>
+                <ellipse cx="62" cy="59" rx="1.5" ry="3" fill="#93c5fd"/>
+              </g>
+            )}
+
+            {/* neutral — centered pupils */}
+            {expression === 'neutral' && (
+              <g>
+                <circle cx="36" cy="46" r="3.5" fill="#0a0a0a"/>
+                <circle cx="37" cy="44" r="1.2" fill="white"/>
+                <circle cx="64" cy="46" r="3.5" fill="#0a0a0a"/>
+                <circle cx="65" cy="44" r="1.2" fill="white"/>
+              </g>
+            )}
+
+            {/* happy — pupils up + arched eyebrows */}
+            {expression === 'happy' && (
+              <g>
+                <circle cx="36" cy="43" r="3.5" fill="#0a0a0a"/>
+                <circle cx="37" cy="42" r="1.2" fill="white"/>
+                <circle cx="64" cy="43" r="3.5" fill="#0a0a0a"/>
+                <circle cx="65" cy="42" r="1.2" fill="white"/>
+                <path d="M 28 36 Q 36 31 44 36" stroke="#0a0a0a" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+                <path d="M 56 36 Q 64 31 72 36" stroke="#0a0a0a" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+              </g>
+            )}
+
+            {/* blissful — gold 4-point star pupils */}
+            {expression === 'blissful' && (
+              <g>
+                <path d="M36 41 L37.5 44.5 L41 46 L37.5 47.5 L36 51 L34.5 47.5 L31 46 L34.5 44.5 Z" fill="#fbbf24" stroke="#0a0a0a" strokeWidth="0.5"/>
+                <path d="M64 41 L65.5 44.5 L69 46 L65.5 47.5 L64 51 L62.5 47.5 L59 46 L62.5 44.5 Z" fill="#fbbf24" stroke="#0a0a0a" strokeWidth="0.5"/>
+                <circle cx="45" cy="37" r="1.3" fill="#fbbf24"/>
+                <circle cx="73" cy="37" r="1.3" fill="#fbbf24"/>
+                <circle cx="27" cy="37" r="0.9" fill="#fbbf24"/>
+                <circle cx="55" cy="37" r="0.9" fill="#fbbf24"/>
+              </g>
+            )}
           </g>
         )}
         {!isEgg && face === 'default' && expression === 'exhausted' && (
