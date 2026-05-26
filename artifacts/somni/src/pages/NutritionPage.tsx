@@ -1,13 +1,51 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useApp } from '@/contexts/AppContext';
-import { Droplets, Coffee, TrendingUp, TrendingDown, Save, Loader2, CheckCircle2 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from 'recharts';
-import { format, subDays, parseISO } from 'date-fns';
+import { Droplets, Coffee, TrendingUp, TrendingDown, Save, Loader2, CheckCircle2, Flame, Dumbbell, Wheat, ChevronDown, ChevronUp } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine, Legend } from 'recharts';
+import { format, parseISO } from 'date-fns';
 import { getNutritionLogs, createNutritionLog, type NutritionLog, updateProfile } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 
 const NUTRITION_COIN_KEY = 'somni_nutrition_log_';
+const KBZHU_GOALS_KEY = 'somni_kbzhu_goals';
+const KBZHU_DATA_KEY = 'somni_macros_';
+
+interface MacroGoals {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+}
+
+interface MacroEntry {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+}
+
+const DEFAULT_GOALS: MacroGoals = { calories: 2000, protein: 50, fat: 70, carbs: 260 };
+
+function loadGoals(): MacroGoals {
+  try {
+    const raw = localStorage.getItem(KBZHU_GOALS_KEY);
+    if (raw) return { ...DEFAULT_GOALS, ...JSON.parse(raw) };
+  } catch {}
+  return { ...DEFAULT_GOALS };
+}
+
+function loadMacrosForDate(date: string): MacroEntry {
+  try {
+    const raw = localStorage.getItem(KBZHU_DATA_KEY + date);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { calories: 0, protein: 0, fat: 0, carbs: 0 };
+}
+
+function saveMacrosForDate(date: string, entry: MacroEntry) {
+  localStorage.setItem(KBZHU_DATA_KEY + date, JSON.stringify(entry));
+}
 
 const SLEEP_FOODS = [
   { emoji: '🍌', en: 'Banana',       ua: 'Банан',            tipEn: 'Rich in magnesium & potassium — relaxes muscles for better sleep.',       tipUa: 'Багато магнію та калію — розслаблює м\'язи перед сном.' },
@@ -19,6 +57,19 @@ const SLEEP_FOODS = [
   { emoji: '🫐', en: 'Blueberries',  ua: 'Чорниця',          tipEn: 'Antioxidants reduce stress & inflammation that can disrupt sleep.',         tipUa: 'Антиоксиданти знижують стрес та запалення, що заважають сну.' },
   { emoji: '🍠', en: 'Sweet potato', ua: 'Батат',            tipEn: 'Complex carbs & potassium help relax muscles and stabilise blood sugar.',   tipUa: 'Складні вуглеводи та калій — розслаблюють м\'язи та стабілізують цукор.' },
 ];
+
+function MacroProgressBar({ value, goal, color }: { value: number; goal: number; color: string }) {
+  const pct = Math.min(100, goal > 0 ? (value / goal) * 100 : 0);
+  const over = value > goal * 1.1;
+  return (
+    <div className="w-full h-1.5 bg-white/8 rounded-full overflow-hidden mt-1.5">
+      <div
+        className={`h-full rounded-full transition-all duration-500 ${over ? 'bg-red-400/70' : color}`}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
 
 export default function NutritionPage() {
   const { t, language } = useLanguage();
@@ -37,6 +88,12 @@ export default function NutritionPage() {
   const [notes, setNotes] = useState('');
   const [selectedFoods, setSelectedFoods] = useState<Set<number>>(new Set());
   const todayKey = NUTRITION_COIN_KEY + today;
+
+  // КБЖУ state
+  const [macros, setMacros] = useState<MacroEntry>(() => loadMacrosForDate(today));
+  const [goals, setGoals] = useState<MacroGoals>(() => loadGoals());
+  const [editingGoals, setEditingGoals] = useState(false);
+  const [draftGoals, setDraftGoals] = useState<MacroGoals>(() => loadGoals());
 
   const toggleFood = (i: number) => {
     const food = SLEEP_FOODS[i];
@@ -73,6 +130,7 @@ export default function NutritionPage() {
     setSaving(true);
     try {
       await createNutritionLog({ date: today, water_ml: waterMl, coffees, sweets_before_bed: sweetsBeforeBed, alcohol_before_bed: alcoholBeforeBed, notes: notes.trim() || undefined });
+      saveMacrosForDate(today, macros);
       if (localStorage.getItem(todayKey) !== 'true' && profile) {
         try {
           await updateProfile({ moon_coins: profile.moon_coins + 25 });
@@ -92,6 +150,17 @@ export default function NutritionPage() {
     }
   };
 
+  const handleSaveGoals = () => {
+    setGoals({ ...draftGoals });
+    localStorage.setItem(KBZHU_GOALS_KEY, JSON.stringify(draftGoals));
+    setEditingGoals(false);
+  };
+
+  const setMacroField = (field: keyof MacroEntry, val: string) => {
+    const num = Math.max(0, Number(val) || 0);
+    setMacros(prev => ({ ...prev, [field]: num }));
+  };
+
   const stats = useMemo(() => {
     if (!logs.length) return null;
     const recent = logs.slice(0, 7);
@@ -105,8 +174,50 @@ export default function NutritionPage() {
     return { avgWater, avgCoffee, chartData };
   }, [logs]);
 
+  // Build 7-day macro chart from the last 7 logged entry dates (not fixed calendar days)
+  const macroChartData = useMemo(() => {
+    const entries = logs.slice(0, 7).slice().reverse();
+    return entries.map(log => {
+      const entry = loadMacrosForDate(log.date);
+      return {
+        date: format(parseISO(log.date), 'MMM d'),
+        [t('kbzhuCalories')]: entry.calories,
+        [t('kbzhuProtein')]: entry.protein,
+        [t('kbzhuFat')]: entry.fat,
+        [t('kbzhuCarbs')]: entry.carbs,
+      };
+    });
+  }, [logs, language]);
+
+  // Latest macro entry: use most recent logged date (from API), not hardcoded today
+  const lastMacros = useMemo(() => {
+    const latestDate = logs[0]?.date ?? today;
+    return loadMacrosForDate(latestDate);
+  }, [logs]);
+
   const waterOk  = (stats?.avgWater  ?? 0) >= 2000;
   const coffeeOk = (stats?.avgCoffee ?? 0) <= 2;
+
+  // Macro tips logic
+  const calOverThreshold = lastMacros.calories > goals.calories * 1.25;
+  const calUnderThreshold = lastMacros.calories > 0 && lastMacros.calories < goals.calories * 0.65;
+  const fatHighThreshold = lastMacros.fat > goals.fat * 1.4;
+  const macrosLogged = lastMacros.calories > 0 || lastMacros.protein > 0 || lastMacros.fat > 0 || lastMacros.carbs > 0;
+  const macroOnTarget = macrosLogged && !calOverThreshold && !calUnderThreshold && !fatHighThreshold;
+
+  const macroFields: { key: keyof MacroEntry; label: string; icon: React.ReactNode; unit: string; color: string; barColor: string }[] = [
+    { key: 'calories', label: t('kbzhuCalories'), icon: <Flame className="w-3.5 h-3.5 text-orange-400" />, unit: t('kbzhuKcal'), color: 'text-orange-400', barColor: 'bg-orange-400/60' },
+    { key: 'protein',  label: t('kbzhuProtein'),  icon: <Dumbbell className="w-3.5 h-3.5 text-blue-400" />, unit: 'g', color: 'text-blue-400', barColor: 'bg-blue-400/60' },
+    { key: 'fat',      label: t('kbzhuFat'),      icon: <Droplets className="w-3.5 h-3.5 text-yellow-400" />, unit: 'g', color: 'text-yellow-400', barColor: 'bg-yellow-400/60' },
+    { key: 'carbs',    label: t('kbzhuCarbs'),    icon: <Wheat className="w-3.5 h-3.5 text-green-400" />, unit: 'g', color: 'text-green-400', barColor: 'bg-green-400/60' },
+  ];
+
+  const goalFields: { key: keyof MacroGoals; label: string; unit: string }[] = [
+    { key: 'calories', label: t('kbzhuCalories'), unit: t('kbzhuKcal') },
+    { key: 'protein',  label: t('kbzhuProtein'),  unit: 'g' },
+    { key: 'fat',      label: t('kbzhuFat'),      unit: 'g' },
+    { key: 'carbs',    label: t('kbzhuCarbs'),    unit: 'g' },
+  ];
 
   return (
     <div className="pb-4 px-4 pt-4 animate-in fade-in duration-500" data-testid="page-nutrition">
@@ -165,6 +276,89 @@ export default function NutritionPage() {
                 <button type="button" onClick={() => setCoffees(coffees + 1)}
                   className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/12 border border-white/8 text-white font-bold text-lg leading-none transition-all active:scale-90">+</button>
               </div>
+            </div>
+          </div>
+
+          {/* ── КБЖУ Macro Tracker ── */}
+          <div className="bg-white/4 border border-white/8 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-white/40 uppercase tracking-wider">🥗 {t('kbzhuTitle')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftGoals({ ...goals });
+                  setEditingGoals(v => !v);
+                }}
+                className="flex items-center gap-1 text-[10px] text-primary/70 hover:text-primary transition-colors"
+              >
+                {editingGoals ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                {t('kbzhuEditGoals')}
+              </button>
+            </div>
+
+            {/* Goals editor */}
+            {editingGoals && (
+              <div className="bg-white/4 border border-white/8 rounded-xl p-3 space-y-2 animate-in slide-in-from-top-2 duration-200">
+                <p className="text-[10px] text-white/30 font-medium uppercase tracking-wider">{t('kbzhuGoals')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {goalFields.map(f => (
+                    <div key={f.key} className="space-y-1">
+                      <label className="text-[10px] text-white/40">{f.label} ({f.unit})</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={draftGoals[f.key]}
+                        onChange={e => setDraftGoals(prev => ({ ...prev, [f.key]: Math.max(0, Number(e.target.value) || 0) }))}
+                        className="w-full bg-white/6 border border-white/10 rounded-lg px-2 py-1.5 text-white text-xs focus:border-primary/40 focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button type="button" onClick={handleSaveGoals}
+                    className="flex-1 py-1.5 rounded-lg bg-primary/80 hover:bg-primary text-white text-xs font-semibold transition-all active:scale-95">
+                    {t('kbzhuSaveGoals')}
+                  </button>
+                  <button type="button" onClick={() => setEditingGoals(false)}
+                    className="flex-1 py-1.5 rounded-lg bg-white/6 hover:bg-white/10 text-white/50 text-xs font-semibold transition-all active:scale-95">
+                    {t('kbzhuCancelGoals')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 2×2 macro input grid */}
+            <div className="grid grid-cols-2 gap-2">
+              {macroFields.map(field => {
+                const val = macros[field.key];
+                const goal = goals[field.key];
+                const pctText = goal > 0 ? `${Math.round((val / goal) * 100)}%` : '—';
+                const over = val > goal * 1.1;
+                return (
+                  <div key={field.key} className="bg-white/3 border border-white/6 rounded-xl p-3 space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      {field.icon}
+                      <span className="text-[10px] text-white/40 font-medium">{field.label}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={0}
+                        value={val || ''}
+                        placeholder="0"
+                        onChange={e => setMacroField(field.key, e.target.value)}
+                        className="w-full bg-transparent text-base font-bold text-white focus:outline-none placeholder:text-white/15"
+                      />
+                      <span className="text-[10px] text-white/25 shrink-0">{field.unit}</span>
+                    </div>
+                    <MacroProgressBar value={val} goal={goal} color={field.barColor} />
+                    <div className="flex justify-between items-center">
+                      <span className={`text-[9px] font-semibold ${over ? 'text-red-400' : 'text-white/25'}`}>{pctText}</span>
+                      <span className="text-[9px] text-white/20">{t('kbzhuGoalLabel')} {goal}{field.unit === t('kbzhuKcal') ? '' : ''} {field.unit}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -317,13 +511,40 @@ export default function NutritionPage() {
                 </div>
               </div>
 
+              {/* 7-day macro chart */}
+              <div className="bg-white/4 border border-white/8 rounded-2xl p-4">
+                <p className="text-xs font-semibold text-white/40 mb-3 uppercase tracking-wider">🥗 {t('kbzhu7DayChart')}</p>
+                <div className="h-[160px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={macroChartData} margin={{ top: 5, right: 4, left: -22, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                      <XAxis dataKey="date" stroke="rgba(255,255,255,0.15)" fontSize={9} tickLine={false} axisLine={false} />
+                      <YAxis stroke="rgba(255,255,255,0.15)" fontSize={9} tickLine={false} axisLine={false} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'rgba(8,10,24,0.95)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', color: 'white', fontSize: 11 }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', paddingTop: 6 }} />
+                      <Bar dataKey={t('kbzhuCalories')} stackId="a" fill="rgba(251,146,60,0.6)"  radius={[0,0,0,0]} />
+                      <Bar dataKey={t('kbzhuProtein')}  stackId="a" fill="rgba(96,165,250,0.6)"  radius={[0,0,0,0]} />
+                      <Bar dataKey={t('kbzhuFat')}      stackId="a" fill="rgba(250,204,21,0.6)"  radius={[0,0,0,0]} />
+                      <Bar dataKey={t('kbzhuCarbs')}    stackId="a" fill="rgba(74,222,128,0.6)"  radius={[4,4,0,0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Tips */}
               <div className="bg-white/4 border border-white/8 rounded-2xl p-4">
                 <p className="text-xs font-semibold text-white/40 mb-3 uppercase tracking-wider">{t('nutritionTip')}</p>
                 <div className="space-y-2">
                   {[
                     !waterOk  && (language === 'ua' ? 'Намагайся пити щонайменше 2 л води на день.' : 'Try to drink at least 2 litres of water per day.'),
                     !coffeeOk && (language === 'ua' ? 'Обмеж кофеїн до 1-2 чашок, уникай після 14:00.' : 'Limit caffeine to 1-2 cups and avoid after 2 PM.'),
-                    (waterOk && coffeeOk) && (language === 'ua' ? '🌟 Чудова гідрація та мало кофеїну — так тримати!' : '🌟 Great hydration and low caffeine — keep it up!'),
+                    calOverThreshold  && t('kbzhuTipOverCalories'),
+                    calUnderThreshold && t('kbzhuTipUnderCalories'),
+                    fatHighThreshold  && t('kbzhuTipHighFat'),
+                    (waterOk && coffeeOk && macroOnTarget) && (language === 'ua' ? '🌟 Чудова гідрація та збалансований КБЖУ — так тримати!' : '🌟 Great hydration, low caffeine & balanced macros — keep it up!'),
+                    (waterOk && coffeeOk && !macrosLogged) && (language === 'ua' ? '🌟 Чудова гідрація та мало кофеїну — так тримати!' : '🌟 Great hydration and low caffeine — keep it up!'),
                   ].filter(Boolean).map((tip, i) => (
                     <div key={i} className="flex gap-2.5 items-start bg-white/3 p-3 rounded-xl border border-white/5">
                       <TrendingUp className="w-3.5 h-3.5 text-primary/60 shrink-0 mt-0.5" />
