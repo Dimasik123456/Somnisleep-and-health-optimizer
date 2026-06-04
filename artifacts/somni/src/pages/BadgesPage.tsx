@@ -4,6 +4,32 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { Trophy, Star, Droplet, Coffee, Smartphone, Clock, Moon, CheckCircle2, Sparkles, Salad } from 'lucide-react';
 import { getSleepLogs, getNutritionLogs, parseSleepHours, type SleepLog, type NutritionLog } from '@/lib/api';
 
+// Считает максимальный стрик consecutive days из массива логов
+function calcMaxStreak(logs: SleepLog[]): number {
+  if (logs.length === 0) return 0;
+
+  // Получаем уникальные даты и сортируем
+  const dates = [...new Set(logs.map(l => l.date))].sort();
+
+  let maxStreak = 1;
+  let currentStreak = 1;
+
+  for (let i = 1; i < dates.length; i++) {
+    const prev = new Date(dates[i - 1]);
+    const curr = new Date(dates[i]);
+    const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 1) {
+      currentStreak++;
+      maxStreak = Math.max(maxStreak, currentStreak);
+    } else {
+      currentStreak = 1;
+    }
+  }
+
+  return maxStreak;
+}
+
 export default function BadgesPage() {
   const { profile } = useApp();
   const { t, language } = useLanguage();
@@ -29,9 +55,11 @@ export default function BadgesPage() {
     setMoonBooperUnlocked(localStorage.getItem('somni_moon_booper') === 'true');
   }, []);
 
+  const maxStreak = calcMaxStreak(logs);
+
   const hasFirstDream   = logs.length > 0;
-  const has3DayStreak   = logs.length >= 3;
-  const hasWeekWarrior  = logs.length >= 7;
+  const has3DayStreak   = maxStreak >= 3;
+  const hasWeekWarrior  = maxStreak >= 7;
   const hasEarlyBird    = logs.some(l => { const h = parseInt(l.bedtime?.split(':')[0] ?? '25'); return h >= 13 && h < 22; });
   const hasSleepChamp   = logs.some(l => parseSleepHours(l) >= 8 && l.quality >= 9);
   const hasNightOwl     = logs.some(l => { const h = parseInt(l.bedtime?.split(':')[0] ?? '12'); return h === 0 || h === 1 || h === 2 || h === 3; });
@@ -61,14 +89,14 @@ export default function BadgesPage() {
   const xpInCurrentLevel = currentXp % 500;
   const progressPercent = (xpInCurrentLevel / 500) * 100;
   const unlockedCount = BADGES.filter(b => b.unlocked).length;
+  const visibleCount = BADGES.filter(b => !b.secret || b.unlocked).length;
   const level = profile?.level ?? 1;
 
   return (
     <div className="pb-4 px-4 pt-4 space-y-4 animate-in fade-in duration-500" data-testid="page-badges">
 
-      {/* Gradient level hero card — like the reference */}
+      {/* Gradient level hero card */}
       <div className="relative rounded-2xl overflow-hidden">
-        {/* Purple gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-violet-700/70 via-purple-700/50 to-indigo-800/40" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(139,92,246,0.3),transparent_65%)]" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-400/40 to-transparent" />
@@ -89,14 +117,22 @@ export default function BadgesPage() {
             </div>
           </div>
 
-          {/* Username chip */}
           {profile?.username && (
             <div className="mt-3 inline-flex items-center gap-1.5 bg-white/15 border border-white/20 rounded-xl px-3 py-1.5">
               <span className="text-xs font-bold text-white">{profile.username}</span>
             </div>
           )}
 
-          {/* XP progress bar */}
+          {/* Streak indicator */}
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-orange-500/15 border border-orange-500/25 rounded-xl px-3 py-1.5">
+              <span className="text-sm">🔥</span>
+              <span className="text-xs font-bold text-orange-300">
+                {maxStreak} {language === 'ua' ? 'дн. поспіль' : 'day streak'}
+              </span>
+            </div>
+          </div>
+
           <div className="mt-4 space-y-1.5">
             <div className="flex justify-between text-[10px] text-violet-200/50">
               <span>{xpInCurrentLevel} / 500 XP</span>
@@ -114,13 +150,16 @@ export default function BadgesPage() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xs font-semibold text-white/40 uppercase tracking-wider">{t('achievements')}</h2>
-          <span className="text-xs text-white/25">{unlockedCount}/{BADGES.length}</span>
+          <span className="text-xs text-white/25">{unlockedCount}/{visibleCount}</span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           {BADGES.map(badge => {
             const isGreen  = (badge as any).color === 'green';
             const isBlue   = (badge as any).color === 'blue';
             const isSecret = badge.secret;
+
+            if (isSecret && !badge.unlocked) return null;
+
             return (
               <div key={badge.id} className={`relative bg-white/3 border rounded-2xl p-3.5 flex flex-col gap-2 transition-all duration-300 ${
                 badge.unlocked

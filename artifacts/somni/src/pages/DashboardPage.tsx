@@ -54,7 +54,12 @@ export default function DashboardPage() {
     const avgSleep = logs.reduce((sum, log) => sum + parseSleepHours(log), 0) / logs.length;
     const avgQuality = logs.reduce((sum, log) => sum + log.quality, 0) / logs.length;
     const latestLog = logs[logs.length - 1];
-    const chartData = logs.map(log => ({
+    const seen = new Set<string>();
+    const chartData = [...logs].reverse().filter(log => {
+      if (seen.has(log.date)) return false;
+      seen.add(log.date);
+      return true;
+    }).reverse().map(log => ({
       date: format(parseISO(log.date), 'MMM d'),
       hours: parseSleepHours(log),
       quality: log.quality,

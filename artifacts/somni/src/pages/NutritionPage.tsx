@@ -262,22 +262,37 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          {/* Caffeine counter */}
-          <div className="bg-white/4 border border-white/8 rounded-2xl p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Coffee className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-medium text-white/60">{language === 'ua' ? 'Кофеїн (чашок)' : 'Caffeine (cups)'}</span>
+          {/* Caffeine counter — hidden for under-18 */}
+          {(() => {
+            const dob = profile?.date_of_birth;
+            let age: number | null = null;
+            if (dob) {
+              const birth = new Date(dob);
+              const today = new Date();
+              age = today.getFullYear() - birth.getFullYear();
+              const m = today.getMonth() - birth.getMonth();
+              if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            }
+            const isMinor = age !== null && age < 18;
+            if (isMinor) return null;
+            return (
+              <div className="bg-white/4 border border-white/8 rounded-2xl p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Coffee className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-medium text-white/60">{language === 'ua' ? 'Кофеїн (чашок)' : 'Caffeine (cups)'}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button type="button" onClick={() => setCoffees(Math.max(0, coffees - 1))}
+                      className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/12 border border-white/8 text-white font-bold text-lg leading-none transition-all active:scale-90">−</button>
+                    <span className="text-xl font-bold text-amber-400 min-w-[2rem] text-center">{coffees} ☕</span>
+                    <button type="button" onClick={() => setCoffees(coffees + 1)}
+                      className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/12 border border-white/8 text-white font-bold text-lg leading-none transition-all active:scale-90">+</button>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <button type="button" onClick={() => setCoffees(Math.max(0, coffees - 1))}
-                  className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/12 border border-white/8 text-white font-bold text-lg leading-none transition-all active:scale-90">−</button>
-                <span className="text-xl font-bold text-amber-400 min-w-[2rem] text-center">{coffees} ☕</span>
-                <button type="button" onClick={() => setCoffees(coffees + 1)}
-                  className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/12 border border-white/8 text-white font-bold text-lg leading-none transition-all active:scale-90">+</button>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* ── КБЖУ Macro Tracker ── */}
           <div className="bg-white/4 border border-white/8 rounded-2xl p-4 space-y-3">
@@ -362,28 +377,55 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          {/* Before bed toggles */}
-          <div className="bg-white/4 border border-white/8 rounded-2xl p-4 space-y-3">
-            <p className="text-xs font-medium text-white/40 uppercase tracking-wider">
-              {language === 'ua' ? 'Перед сном' : 'Before bed'}
-            </p>
-            <div className="flex gap-2">
-              {[
-                { label: language === 'ua' ? '🍬 Солодке' : '🍬 Sweets', active: sweetsBeforeBed, toggle: () => setSweetsBeforeBed(!sweetsBeforeBed), activeClass: 'bg-pink-600/50 border-pink-500/50 text-pink-200' },
-                { label: language === 'ua' ? '🍷 Алкоголь' : '🍷 Alcohol', active: alcoholBeforeBed, toggle: () => setAlcoholBeforeBed(!alcoholBeforeBed), activeClass: 'bg-red-700/50 border-red-500/50 text-red-200' },
-              ].map((item, i) => (
-                <button key={i} type="button" onClick={item.toggle}
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${item.active ? item.activeClass : 'bg-white/3 border-white/8 text-white/40 hover:bg-white/8'}`}>
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            {(sweetsBeforeBed || alcoholBeforeBed) && (
-              <p className="text-[10px] text-red-300/60 leading-snug">
-                {language === 'ua' ? '⚠️ Це може знизити якість сну.' : '⚠️ This may reduce your sleep quality.'}
-              </p>
-            )}
-          </div>
+          {/* Before bed toggles — age-adaptive */}
+          {(() => {
+            const dob = profile?.date_of_birth;
+            let age: number | null = null;
+            if (dob) {
+              const birth = new Date(dob);
+              const today = new Date();
+              age = today.getFullYear() - birth.getFullYear();
+              const m = today.getMonth() - birth.getMonth();
+              if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            }
+            const isMinor = age !== null && age < 18;
+
+            const toggleItems = isMinor
+              ? [
+                  { label: language === 'ua' ? '🍬 Солодке' : '🍬 Sweets', active: sweetsBeforeBed, toggle: () => setSweetsBeforeBed(!sweetsBeforeBed), activeClass: 'bg-pink-600/50 border-pink-500/50 text-pink-200' },
+                  { label: language === 'ua' ? '🎮 Гаджети' : '🎮 Gadgets', active: alcoholBeforeBed, toggle: () => setAlcoholBeforeBed(!alcoholBeforeBed), activeClass: 'bg-blue-700/50 border-blue-500/50 text-blue-200' },
+                ]
+              : [
+                  { label: language === 'ua' ? '🍬 Солодке' : '🍬 Sweets', active: sweetsBeforeBed, toggle: () => setSweetsBeforeBed(!sweetsBeforeBed), activeClass: 'bg-pink-600/50 border-pink-500/50 text-pink-200' },
+                  { label: language === 'ua' ? '🍷 Алкоголь' : '🍷 Alcohol', active: alcoholBeforeBed, toggle: () => setAlcoholBeforeBed(!alcoholBeforeBed), activeClass: 'bg-red-700/50 border-red-500/50 text-red-200' },
+                ];
+
+            return (
+              <div className="bg-white/4 border border-white/8 rounded-2xl p-4 space-y-3">
+                <p className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  {language === 'ua' ? 'Перед сном' : 'Before bed'}
+                </p>
+                {isMinor && age !== null && (
+                  <p className="text-[10px] text-primary/50 -mt-1">
+                    {language === 'ua' ? `👤 Режим до 18 (${age} рр.)` : `👤 Under-18 mode (${age} yrs)`}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  {toggleItems.map((item, i) => (
+                    <button key={i} type="button" onClick={item.toggle}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${item.active ? item.activeClass : 'bg-white/3 border-white/8 text-white/40 hover:bg-white/8'}`}>
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {(sweetsBeforeBed || alcoholBeforeBed) && (
+                  <p className="text-[10px] text-red-300/60 leading-snug">
+                    {language === 'ua' ? '⚠️ Це може знизити якість сну.' : '⚠️ This may reduce your sleep quality.'}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Foods good for sleep */}
           <div className="bg-white/4 border border-white/8 rounded-2xl p-4">

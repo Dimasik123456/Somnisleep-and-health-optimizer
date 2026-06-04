@@ -75,7 +75,7 @@ function SliderRow({
 
 export default function LogPage() {
   const { profile, refreshProfile } = useApp();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [, setLocation] = useLocation();
 
   const [date, setDate]           = useState(format(new Date(), 'yyyy-MM-dd'));
@@ -137,23 +137,34 @@ export default function LogPage() {
       });
 
       if (profile) {
+        const rewardKey = `somni_sleep_reward_${date}`;
+        const alreadyRewarded = localStorage.getItem(rewardKey) === 'true';
+
         let earnedXp = 50;
         let earnedCoins = 5;
         if (sleepHours >= 7)  { earnedXp += 20; }
         if (quality >= 8)     { earnedXp += 10; earnedCoins += 10; }
         if (water >= 2000)    { earnedXp += 10; }
 
-        const totalXp    = profile.xp + earnedXp;
-        const newLevel   = Math.floor(totalXp / 500) + 1;
+        if (alreadyRewarded) {
+          earnedXp = 0;
+          earnedCoins = 0;
+        }
+
+        const totalXp = profile.xp + earnedXp;
+        const newLevel = Math.floor(totalXp / 500) + 1;
         const levelUpCoins = newLevel > profile.level ? 50 : 0;
         const totalCoins = profile.moon_coins + earnedCoins + levelUpCoins;
 
         try {
           await updateProfile({ xp: totalXp, level: newLevel, moon_coins: totalCoins });
           await refreshProfile();
+          localStorage.setItem(rewardKey, 'true');
           toast({
             title: t('success'),
-            description: `+${earnedXp} XP  +${earnedCoins} 🪙${levelUpCoins > 0 ? `  🎉 Level Up! +${levelUpCoins} 🪙` : ''}`,
+            description: earnedXp > 0
+              ? `+${earnedXp} XP  +${earnedCoins} 🪙${levelUpCoins > 0 ? `  🎉 Level Up! +${levelUpCoins} 🪙` : ''}`
+              : (language === 'ua' ? '✓ Запис оновлено' : '✓ Log updated'),
           });
         } catch {
           toast({ title: t('success'), description: 'Sleep logged!' });
@@ -161,9 +172,21 @@ export default function LogPage() {
       } else {
         toast({ title: t('success'), description: 'Sleep logged!' });
       }
+
       setLocation('/dashboard');
     } catch (error: any) {
-      toast({ title: t('error'), description: error.message || 'Failed to save log', variant: 'destructive' });
+      const msg = error.message || 'Failed to save log';
+      const isDuplicate = msg.includes('already have a sleep log') || error.status === 409;
+      const isFuture = msg.includes('future dates') || error.status === 400;
+      toast({
+        title: t('error'),
+        description: isDuplicate
+          ? (language === 'ua' ? '⚠️ Ти вже зберіг запис за цей день!' : '⚠️ You already logged sleep for this date!')
+          : isFuture
+          ? (language === 'ua' ? '⚠️ Не можна додавати записи на майбутні дати!' : '⚠️ Cannot log sleep for future dates!')
+          : msg,
+        variant: 'destructive',
+      });
     } finally {
       setSaving(false);
     }
@@ -194,6 +217,7 @@ export default function LogPage() {
               <Moon className="w-2.5 h-2.5" />{t('date')}
             </label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)}
+              max={format(new Date(), 'yyyy-MM-dd')}
               className="w-full bg-transparent text-white text-sm font-semibold focus:outline-none [color-scheme:dark]" />
           </div>
           <div className="w-px bg-white/8" />

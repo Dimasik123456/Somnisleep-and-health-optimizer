@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, gte, desc } from "drizzle-orm";
+import { eq, gte, desc, and } from "drizzle-orm";
 import { db, sleepLogsTable, insertSleepLogSchema } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 
@@ -33,9 +33,33 @@ router.get("/", requireAuth, async (req, res) => {
 router.post("/", requireAuth, async (req, res) => {
   const userId = (req as AuthRequest).userId;
   try {
-    // numeric columns in Drizzle-Zod expect strings; coerce number → string
     const body = { ...req.body, user_id: userId };
     if (typeof body.sleep_hours === "number") body.sleep_hours = String(body.sleep_hours);
+
+    // ── Block future dates ──────────────────────────────────────
+    const today = new Date().toISOString().split("T")[0];
+    if (body.date && body.date > today) {
+      res.status(400).json({ error: "Cannot log sleep for future dates." });
+      return;
+    }
+
+    // ── Block duplicate entries for same day ────────────────────
+    const existing = await db
+      .select({ id: sleepLogsTable.id })
+      .from(sleepLogsTable)
+      .where(
+        and(
+          eq(sleepLogsTable.user_id, userId),
+          eq(sleepLogsTable.date, body.date)
+        )
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      res.status(409).json({ error: "You already have a sleep log for this date." });
+      return;
+    }
+
     const parsed = insertSleepLogSchema.safeParse(body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.message });

@@ -6,7 +6,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { Moonagotchi, type MoonSkin, type MoonFace } from '@/components/Moonagotchi';
 import { updateProfile } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
-import { Pencil, Check, X, Calendar, User2, Sparkles, Moon, Zap, Trash2, Code2, Loader2, Users, ChevronRight } from 'lucide-react';
+import { Pencil, Check, X, Calendar, User2, Sparkles, Moon, Zap, Trash2, Code2, Loader2, Users, ChevronRight, Trophy } from 'lucide-react';
 
 const DEV_EMAIL = 'dimaqwerty456@gmail.com';
 
@@ -172,8 +172,8 @@ export default function ProfilePage() {
         <StatChip icon={User2} label="🪙" value={profile?.moon_coins ?? 0} />
       </div>
 
-      {/* Friends entry */}
-      <div className="px-4 mb-4">
+      {/* Friends & Badges entry */}
+      <div className="px-4 mb-4 space-y-2">
         <Link
           href="/friends"
           className="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 transition-all active:scale-[0.98]"
@@ -183,6 +183,18 @@ export default function ProfilePage() {
               <Users className="w-4 h-4 text-primary" />
             </div>
             <span className="text-sm font-semibold text-white">{t('friends')}</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-white/40" />
+        </Link>
+        <Link
+          href="/badges"
+          className="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-4 py-3.5 transition-all active:scale-[0.98]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-yellow-400/20 border border-yellow-400/30 flex items-center justify-center">
+              <Trophy className="w-4 h-4 text-yellow-400" />
+            </div>
+            <span className="text-sm font-semibold text-white">{language === 'ua' ? 'Бейджі' : 'Badges'}</span>
           </div>
           <ChevronRight className="w-4 h-4 text-white/40" />
         </Link>
@@ -249,9 +261,16 @@ export default function ProfilePage() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-white/40 flex items-center gap-1.5"><Calendar className="w-3 h-3" />{t('dateOfBirth')}</span>
-                <span className="text-sm text-white font-medium">
-                  {profile?.date_of_birth ? `${profile.date_of_birth}${age !== null ? ` (${age} ${language === 'ua' ? 'рр.' : 'yrs'})` : ''}` : '—'}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-white font-medium">
+                    {profile?.date_of_birth ? `${profile.date_of_birth}${age !== null ? ` (${age} ${language === 'ua' ? 'рр.' : 'yrs'})` : ''}` : '—'}
+                  </span>
+                  {age !== null && age < 18 && (
+                    <span className="text-[10px] bg-primary/15 text-primary/70 border border-primary/25 px-2 py-0.5 rounded-full">
+                      {language === 'ua' ? '👶 Режим до 18' : '👶 Under-18 mode'}
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-white/40 flex items-center gap-1.5"><Sparkles className="w-3 h-3" />{t('gender')}</span>
